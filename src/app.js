@@ -11,14 +11,33 @@ const pause = ms => new Promise(done => setTimeout(done, calm.matches ? 0 : ms))
 /* Checks */
 
 const dedent = code => { const pad = code.match(/\n( *)\S[^\n]*$/)?.[1].length ?? 0; return code.replaceAll(`\n${' '.repeat(pad)}`, '\n'); };
-const rows = checks.map(check => {
+const rows = checks.map((check, i) => {
   const result = make('span', { className: 'result', textContent: 'Waiting' });
   const detail = make('p', { className: 'detail', hidden: true });
-  const code = make('pre', { tabIndex: 0 }, make('code', { textContent: dedent(check.run.toString()) }));
-  const row = make('li', {}, make('details', {}, make('summary', {}, make('span', { textContent: check.name }), result), code), detail);
+  const button = make('button', { type: 'button', ariaHasPopup: 'dialog', onclick: () => showCode(i) }, make('span', { textContent: check.name }), result);
+  const row = make('li', {}, button, detail);
   $('#checks').append(row);
-  return { row, result, detail };
+  return { row, result, detail, button };
 });
+
+/** One pop-up shows the code of one test. Previous and Next step through the rest. */
+let shown = 0;
+function showCode(i) {
+  shown = (i + checks.length) % checks.length;
+  const { row, result } = rows[shown];
+  $('#code-count').textContent = `Test ${shown + 1} of ${checks.length}`;
+  $('#code-title').textContent = checks[shown].name;
+  $('#code-result').textContent = result.textContent === 'Waiting' ? 'Not run yet' : result.textContent;
+  $('#code-box').dataset.state = row.dataset.state ?? 'idle';
+  $('#code-text').textContent = dedent(checks[shown].run.toString());
+  $('#code-text').parentElement.scrollTo(0, 0);
+  if (!$('#code-box').open) $('#code-box').showModal();
+}
+$('#code-prev').addEventListener('click', () => showCode(shown - 1));
+$('#code-next').addEventListener('click', () => showCode(shown + 1));
+$('#code-close').addEventListener('click', () => $('#code-box').close());
+$('#code-box').addEventListener('click', e => { if (e.target === $('#code-box')) $('#code-box').close(); });
+$('#code-box').addEventListener('close', () => rows[shown].button.focus());
 
 const buttons = ['#run', '#run-here', '#hunt'].map($);
 let running = false;

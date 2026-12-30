@@ -122,8 +122,8 @@ const html = `<!doctype html>
   </div>
   <div>
     <p id="runner-msg" role="status">Quick tests that check this page, live.</p>
-    <ol id="checks"></ol>
     <p class="tip">Click a test to see its code.</p>
+    <ol id="checks"></ol>
   </div>
 </div>
 ${npx ? `<div class="panel js" id="ask">
@@ -166,6 +166,15 @@ ${npx ? `<div class="panel js" id="ask">
   <dl class="stats"><div id="clockbox"><dt>Time</dt><dd id="clock"></dd></div><div><dt>Score</dt><dd id="score"></dd></div><div><dt>Fixed</dt><dd id="fixed"></dd></div></dl>
   <p class="actions"><button class="btn" id="catch" type="button"></button><button class="btn" id="exit" type="button">Quit</button></p>
 </div>
+<dialog id="code-box" aria-labelledby="code-title">
+  <div class="code-body">
+  <p class="tip" id="code-count"></p>
+  <h2 id="code-title">Test</h2>
+  <p class="result" id="code-result"></p>
+  <pre tabindex="0"><code id="code-text"></code></pre>
+  <p class="actions"><button class="btn" id="code-prev" type="button">Previous</button><button class="btn" id="code-next" type="button">Next</button><button class="btn solid" id="code-close" type="button">Close</button></p>
+  </div>
+</dialog>
 <div class="hint" id="hint" aria-hidden="true" hidden><img src="icon-qa.svg" alt="" width="40" height="40"><p></p></div>
 <dialog id="intro" aria-labelledby="intro-title">
   <h2 id="intro-title">Stop the release</h2>

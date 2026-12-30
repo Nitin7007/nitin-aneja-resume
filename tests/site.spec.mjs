@@ -5,7 +5,7 @@ import { bugs } from '../src/bugs.js';
 
 const resume = JSON.parse(readFileSync('resume.json', 'utf8'));
 const about = JSON.parse(readFileSync('src/skills.json', 'utf8'));
-const failing = page => page.locator('#checks li[data-state=fail] summary span:first-child');
+const failing = page => page.locator('#checks li[data-state=fail] button span:first-child');
 const published = Boolean(process.env.GITHUB_REPOSITORY);
 
 const tabs = ['about', 'work', 'projects', 'skills', 'tests', ...(published ? ['ask'] : [])];
@@ -451,11 +451,12 @@ test('a bug walks by, comes back if missed, and stays away once squashed', async
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.clock.install();
   await page.reload();
-  const bug = page.getByRole('button', { name: 'Squash the bug' });
+  const bug = page.getByRole('button', { name: 'Squash me!' });
   await page.clock.runFor(5_000);
   await expect(bug).toHaveCount(0);
   await page.clock.runFor(1_500);
   await expect(bug).toBeInViewport();
+  await expect(page.locator('.critter-says')).toHaveText('Squash me!');
   // Missed: skip to the end of the walk.
   await bug.evaluate(el => el.getAnimations()[0].finish());
   await expect(bug).toHaveCount(0);
@@ -530,4 +531,31 @@ test('only a full win earns a certificate, with the name on it', async ({ page }
     await page.setViewportSize({ width: 1440, height: 740 });
     expect(await page.locator('#result').evaluate(d => d.scrollHeight - d.clientHeight)).toBeLessThanOrEqual(0);
   }
+});
+
+test('a test opens its code in one pop-up, with a way to the next', async ({ page }) => {
+  await visit(page, ['tests']);
+  await page.locator('#run-here').click();
+  await expect(page.locator('#stamp')).toHaveText('Passed');
+  const box = page.locator('#code-box');
+  const names = await page.locator('#checks button span:first-child').allTextContents();
+  await page.locator('#checks button').nth(1).click();
+  await expect(box).toBeVisible();
+  await expect(page.locator('#code-count')).toHaveText(`Test 2 of ${names.length}`);
+  await expect(page.locator('#code-result')).toContainText('Passed');
+  for (const name of [...names.slice(2), ...names.slice(0, 2)]) {
+    await page.locator('#code-next').click();
+    await expect(page.locator('#code-title')).toHaveText(name);
+    await expect(page.locator('#code-text')).not.toBeEmpty();
+    await expect(page.locator('#code-next')).toBeInViewport({ ratio: 1 });
+  }
+  await page.locator('#code-prev').click();
+  await expect(page.locator('#code-title')).toHaveText(names[0]);
+  expect((await new AxeBuilder({ page }).include('#code-box').analyze()).violations).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(box).toBeHidden();
+  await expect(page.locator('#checks button').first()).toBeFocused();
+  await page.locator('#checks button').nth(3).click();
+  await page.mouse.click(3, 3);
+  await expect(box, 'a click outside closes it').toBeHidden();
 });

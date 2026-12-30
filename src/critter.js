@@ -14,7 +14,8 @@ function walk() {
   if (calm.matches || squashed()) return;
   if (busy()) return setTimeout(walk, 5_000);
   walks += 1;
-  const bug = make('button', { type: 'button', className: 'critter', ariaLabel: 'Squash the bug', innerHTML: drawing });
+  const bug = make('button', { type: 'button', className: 'critter', ariaLabel: 'Squash me! (a cartoon bug)', innerHTML: drawing });
+  bug.append(make('span', { className: 'critter-says', textContent: 'Squash me!' }));
   bug.addEventListener('animationend', e => { 
     if (e.target !== bug) return;
     bug.remove();
