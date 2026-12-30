@@ -1,0 +1,30 @@
+{
+  "name": "nitin-aneja-resume",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nitin Aneja's resume: a page that tests itself, and an MCP server that answers questions about it",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node build.mjs && node serve.mjs",
+    "test": "playwright test",
+    "mcp": "node mcp/server.mjs",
+    "site": "node build.mjs",
+    "preview": "GITHUB_REPOSITORY=your-github-name/nitin-aneja-resume node build.mjs && node serve.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@playwright/test": "1.65.0"
+  },
+  "bin": {
+    "nitin-aneja-resume": "mcp/server.mjs"
+  }
+}
