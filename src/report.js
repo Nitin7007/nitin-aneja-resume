@@ -11,6 +11,8 @@ const replies = {
   picky: ['Closed: works as designed', 'This is a feature. Some teams even pay for it.', 'Which bug hurt the most?', 'No hard feelings'],
   other: ['Status: Open', 'Assigned to Nitin.', 'Describe the bug', 'Steps to reproduce, if you have them'],
 };
+/** What the text box is called in the email. Anything else is a "message". */
+const inEmail = { job: 'about_the_job', skill: 'skill_needed', fit: 'what_does_not_fit' };
 const box = $('#report');
 const form = $('#report-form');
 const picked = () => form.elements.bug.value;
@@ -55,12 +57,19 @@ async function file(e) {
   e.preventDefault();
   const { name, company, email, message } = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
   const title = form.querySelector('[name=bug]:checked').parentElement.textContent.trim();
+  const from = `${name}${company && ` (${company})`}`;
+  const short = message.replace(/\s+/g, ' ').slice(0, 60);
+  const subject = {
+    job: `Resume bug: Nitin doesn’t work at ${company || `${name}’s company`} yet`,
+    skill: `Resume bug: ${from} needs this skill: ${short}`,
+    fit: `Resume bug from ${from}: ${title}${short && `: ${short}`}`,
+  }[picked()] ?? `Resume bug from ${from}: ${title}`;
   $('#report-send').disabled = true;
   $('#report-msg').textContent = 'Sending…';
   try {
     await post(form.dataset.key, {
-      subject: picked() === 'job' ? `Resume bug: Nitin doesn’t work at ${company || `${name}’s company`} yet` : `Resume bug from ${name}${company && ` (${company})`}: ${title}`,
-      name, company: company || 'Not given', ...(email && { email }), bug: title, message: message || 'Not given', botcheck: form.elements.botcheck.checked,
+      subject,
+      name, company: company || 'Not given', ...(email && { email }), bug: title, [inEmail[picked()] ?? 'message']: message || 'Not given', botcheck: form.elements.botcheck.checked,
     });
     form.hidden = true;
     $('#report-done').hidden = false;

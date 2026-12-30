@@ -539,7 +539,7 @@ test('a bug in Nitin can be reported, and lands in my inbox', async ({ page }) =
   await send.click();
   await expect(page.locator('#report-done')).toContainText('Bug filed. It is in my inbox.');
   expect(sent[1]).toEqual({ access_key: key, subject: 'Resume bug: Nitin doesn’t work at Acme yet', name: 'Test Recruiter', company: 'Acme', email: 'recruiter@example.com',
-    bug: 'Nitin doesn’t work at our company yet', message: 'Not given', botcheck: false });
+    bug: 'Nitin doesn’t work at our company yet', about_the_job: 'Not given', botcheck: false });
   await box.getByRole('button', { name: 'Close' }).click();
 
   // A second report starts clean, and "Something else" needs a message.
@@ -557,6 +557,18 @@ test('a bug in Nitin can be reported, and lands in my inbox', async ({ page }) =
   await expect(page.locator('#report-done')).toBeVisible();
   expect(sent[2]).toMatchObject({ subject: 'Resume bug from Asha: Something else', message: 'Too modest', company: 'Not given' });
   expect(sent[2]).not.toHaveProperty('email');
+  await box.getByRole('button', { name: 'Close' }).click();
+
+  // A missing skill is named in the subject and on its own line.
+  await open.click();
+  await box.getByLabel('A skill we need is missing').check();
+  await box.getByLabel('Which skill?').fill('Cypress\nand Appium');
+  await box.getByLabel('Your name').fill('Asha');
+  await box.getByLabel(/^Company/).fill('Acme');
+  await send.click();
+  await expect(page.locator('#report-done')).toBeVisible();
+  expect(sent[3]).toMatchObject({ subject: 'Resume bug: Asha (Acme) needs this skill: Cypress and Appium', bug: 'A skill we need is missing', skill_needed: 'Cypress\nand Appium' });
+  expect(sent[3]).not.toHaveProperty('message');
 });
 
 test('the bug report knows which skills are not really missing', async ({ page }) => {
