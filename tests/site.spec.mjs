@@ -70,6 +70,7 @@ const fix = async (page, bug) => {
 };
 
 test('the game can be won, and leaves the page as it was', async ({ page }) => {
+  await expect(page.locator('#badge')).toHaveAttribute('data-state', 'pass');
   const before = await page.locator('.part, .side').allTextContents();
   await play(page);
   for (const bug of bugs) await fix(page, bug);
@@ -214,18 +215,43 @@ test('opens the tab named in the link, and moves with arrow keys', async ({ page
   await expect(page.locator('#projects')).toBeHidden();
 });
 
-test('says how many tests the page passed on arrival, and opens the report', async ({ page }) => {
+test('visibly tests itself on arrival, and explains the result', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.reload();
   const badge = page.locator('#badge');
-  await expect(badge).toHaveText('This page just passed 13 of 13 tests');
+  await expect(badge).toContainText(/Testing this page… \d+ of 13/);
+  await expect(badge).toContainText('This page just tested itself');
+  await expect(badge).toContainText('13 of 13 tests passed. Click to watch them run.');
+  await expect(page.locator('#about')).toBeVisible();
+  // The Tests tab shows the same run. Nothing is still waiting.
+  await visit(page, ['tests']);
+  await expect(page.locator('#stamp')).toHaveText('Passed');
+  await expect(page.locator('#checks .result', { hasText: 'Waiting' })).toHaveCount(0);
+  await visit(page, ['about']);
   await badge.click();
   await expect(page.locator('#tests')).toBeVisible();
-  await expect(page.locator('#stamp')).toHaveText('Passed');
+  await expect(page.locator('#runner-msg')).toHaveText('Running…');
+  await expect(page.locator('#runner-msg')).toContainText('All 13 tests passed');
+});
+
+test('starting the game early stops the arrival tests, without a false alarm', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.reload();
+  await expect(page.locator('#badge')).toContainText('Testing this page');
+  await page.evaluate(() => { document.querySelector('#hunt').click(); document.querySelector('#start').click(); });
+  await expect(page.locator('#badge')).toContainText('This page can test itself');
+  await page.locator('#exit').click();
+  await expect(failing(page)).toHaveCount(0);
+  await page.locator('#badge').click();
+  await expect(page.locator('#runner-msg')).toContainText('All 13 tests passed');
 });
 
 test('admits on arrival when a test fails', async ({ page }) => {
   await page.route('**/*.pdf', route => route.fulfill({ status: 404 }));
   await page.reload();
-  await expect(page.locator('#badge')).toHaveText('12 of 13 tests passed. See why');
+  await expect(page.locator('#badge')).toContainText('This page found a problem in itself');
+  await expect(page.locator('#badge')).toContainText('12 of 13 tests passed.');
+  await expect(failing(page)).toHaveText(['The PDF download works']);
 });
 
 test('shows my experience on the first phone screen', async ({ page, isMobile }) => {

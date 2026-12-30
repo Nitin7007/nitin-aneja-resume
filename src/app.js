@@ -39,19 +39,35 @@ $('#code-box').addEventListener('close', () => rows[shown].button.focus());
 
 const buttons = ['#run', '#run-here', '#hunt'].map($);
 let running = false;
-async function runChecks() {
+/** The game breaks the page on purpose, so an unfinished run would report bugs that are part of the game. */
+function stopForGame() {
+  rows.forEach(({ row, result, detail }) => { row.dataset.state = 'idle'; result.textContent = 'Waiting'; detail.hidden = true; });
+  $('#tag').dataset.state = 'idle';
+  $('#tag-count').textContent = $('#runner-msg').textContent = 'Not finished';
+  $('#badge').dataset.state = 'idle';
+  $('#badge-title').textContent = 'This page can test itself';
+  $('#badge-more').textContent = 'Click to watch the tests run.';
+  running = false;
+}
+
+/** Runs every test, one by one. On arrival it stays on the current tab, and the line under my details shows the count. */
+async function runChecks({ arriving = false } = {}) {
+  if (!arriving) { openTab('tests'); scrollTo(0, 0); }
   if (running) return;
   running = true;
-  buttons.forEach(b => { b.disabled = true; });
+  if (!arriving) buttons.forEach(b => { b.disabled = true; });
+  $('#stamp').textContent = '';
+  const total = checks.filter(c => !c.fails).length;
+  $('#badge').dataset.state = 'running';
+  $('#badge-more').textContent = 'Real tests, running right now';
   rows.forEach(({ row, result, detail }) => { row.dataset.state = 'idle'; result.textContent = 'Waiting'; detail.hidden = true; });
   $('#tag').dataset.state = 'running';
   $('#tag-date').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   $('#runner-msg').textContent = 'Running…';
-  openTab('tests');
-  scrollTo(0, 0);
 
   const failed = [];
   for (const [i, check] of checks.entries()) {
+    if (document.body.classList.contains('hunting')) return stopForGame();
     const { row, result, detail } = rows[i];
     let error = null;
     const start = performance.now();
@@ -66,6 +82,7 @@ async function runChecks() {
       detail.hidden = false;
     }
     $('#tag-count').textContent = `Testing ${i + 1} of ${checks.length}`;
+    $('#badge-title').textContent = `Testing this page… ${Math.min(i + 1, total)} of ${total}`;
     await pause(130);
   }
 
@@ -81,21 +98,17 @@ async function runChecks() {
   $('#run').textContent = $('#run-here').textContent = 'Run the tests again';
   running = false;
 }
-/** The line under my details: a real result, from the moment the page has loaded. */
+/** The line under my details: what just happened, and a way to see it. */
 function showBadge(passed, total) {
-  $('#badge').textContent = passed === total ? `This page just passed ${passed} of ${total} tests` : `${passed} of ${total} tests passed. See why`;
+  $('#badge-title').textContent = passed === total ? 'This page just tested itself' : 'This page found a problem in itself';
+  $('#badge-more').textContent = `${passed} of ${total} tests passed. Click to watch them run.`;
   $('#badge').dataset.state = passed === total ? 'pass' : 'fail';
 }
-async function testOnArrival() {
-  const real = checks.filter(c => !c.fails);
-  let passed = 0;
-  for (const check of real) { try { await check.run(); passed += 1; } catch { /* counted as not passed */ } }
-  showBadge(passed, real.length);
-}
-if (document.readyState === 'complete') testOnArrival(); else addEventListener('load', () => setTimeout(testOnArrival));
-$('#badge').addEventListener('click', runChecks);
-$('#run').addEventListener('click', runChecks);
-$('#run-here').addEventListener('click', runChecks);
+const arrive = () => runChecks({ arriving: true });
+if (document.readyState === 'complete') arrive(); else addEventListener('load', () => setTimeout(arrive));
+$('#badge').addEventListener('click', () => runChecks());
+$('#run').addEventListener('click', () => runChecks());
+$('#run-here').addEventListener('click', () => runChecks());
 
 /* Skill search */
 

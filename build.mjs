@@ -63,7 +63,7 @@ const html = `<!doctype html>
     <a data-spot id="linkedin" href="${esc(r.linkedin)}" ${newTab}>LinkedIn</a>${r.repo ? `\n    <a href="${esc(r.repo)}" ${newTab}>Source and tests</a>` : ''}
   </p>
   <p><a data-spot class="btn solid" id="pdf" href="${esc(r.pdf)}" download>Download resume (PDF)</a></p>
-  <button class="badge js" id="badge" type="button">Testing this page…</button>
+  <button class="badge js" id="badge" type="button"><span id="badge-title">Testing this page…</span><small id="badge-more">Real tests, running right now</small></button>
   <p class="credit">Built with Claude, an AI assistant. Tested by me.</p>
 </header>
 <nav class="js" aria-label="Sections"><div class="tabs" role="tablist">
