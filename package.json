@@ -12,6 +12,7 @@
     "test": "playwright test",
     "mcp": "node mcp/server.mjs",
     "site": "node build.mjs",
+    "card": "node card.mjs",
     "preview": "GITHUB_REPOSITORY=your-github-name/nitin-aneja-resume node build.mjs && node serve.mjs"
   },
   "dependencies": {

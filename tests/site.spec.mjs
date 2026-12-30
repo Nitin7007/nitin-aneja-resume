@@ -603,3 +603,16 @@ test('the bug report knows which skills are not really missing', async ({ page }
 test('says who built it and who tested it', async ({ page }) => {
   await expect(page.locator('.credit:visible')).toHaveText('Built with Claude, an AI assistant. Tested by me, because someone had to.');
 });
+
+test('a shared link shows a picture, my name and my role', async ({ page }) => {
+  const tag = key => page.locator(`meta[property="og:${key}"]`);
+  if (!published) return expect(page.locator('meta[property^="og:"]')).toHaveCount(0);
+  await expect(tag('title')).toHaveAttribute('content', `${resume.name}, ${resume.role}`);
+  await expect(tag('description')).toHaveAttribute('content', `This resume tests itself. Can you find its ${bugs.length} bugs?`);
+  const [owner, repo] = process.env.GITHUB_REPOSITORY.split('/');
+  await expect(tag('image')).toHaveAttribute('content', `https://${owner.toLowerCase()}.github.io/${repo}/preview.png`);
+  const picture = await page.request.get('preview.png');
+  expect(picture.headers()['content-type']).toBe('image/png');
+  const bytes = await picture.body();
+  expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 630]);
+});

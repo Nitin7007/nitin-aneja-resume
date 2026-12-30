@@ -32,6 +32,15 @@ const month = ym => new Date(`${ym}-15`).toLocaleDateString('en-GB', { month: 's
 const time = ym => ym ? `<time datetime="${ym}">${month(ym)}</time>` : '<span>Present</span>';
 const npx = r.repo && `claude mcp add --scope user nitin-aneja-resume -- npx -y github:${new URL(r.repo).pathname.slice(1)}`;
 
+/** What people see when the link is shared. The picture needs a full address, so it is left out until there is one. `npm run card` redraws it. */
+const [owner, repoName] = r.repo ? new URL(r.repo).pathname.slice(1).split('/') : [];
+const site = r.repo && `https://${owner.toLowerCase()}.github.io/${repoName}/`;
+const pitch = `This resume tests itself. Can you find its ${bugs.length} bugs?`;
+const share = site ? [
+  ['og:type', 'website'], ['og:url', site], ['og:title', `${r.name}, ${r.role}`], ['og:description', pitch],
+  ['og:image', `${site}preview.png`], ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', `${r.name}, ${r.role}. ${pitch}`],
+].map(([key, value]) => `<meta property="${key}" content="${esc(value)}">`).join('\n') + '\n<meta name="twitter:card" content="summary_large_image">\n' : '';
+
 /** Public key for the score form (web3forms.com). Without one, the form is left out. */
 const scoreKey = process.env.SCORE_KEY ?? JSON.parse(readFileSync('score.json', 'utf8')).accessKey;
 
@@ -44,7 +53,7 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(r.name)}, SDET</title>
 <meta name="description" content="${esc(r.name)}, ${esc(r.role)} in ${esc(r.location)}. A resume that checks itself.">
-<link rel="icon" id="icon" href="icon-qa.svg" type="image/svg+xml">
+${share}<link rel="icon" id="icon" href="icon-qa.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script src="errors.js"></script>
