@@ -79,7 +79,7 @@ const html = `<!doctype html>
   <dl class="figures">${r.figures.map(([n, label]) => `<div><dt>${esc(label)}</dt><dd>${esc(n)}</dd></div>`).join('')}</dl>
   <section class="choices js" aria-labelledby="choices-title"><h2 id="choices-title">Try it yourself</h2>
     <ul>
-      <li><h3>Watch this page get tested</h3><p>My tests run on it, live.</p><button class="btn" id="run" type="button">Run the tests</button></li>
+      <li><h3>Watch this page get tested</h3><p>Real checks on my resume, live.</p><button class="btn" id="run" type="button">Run the tests</button></li>
       ${scoreKey ? '<li><h3>Report a bug in Nitin</h3><p>The fun way to contact me.</p><button class="btn" id="go-report" type="button">Report a bug</button></li>' : ''}
       <li><h3>Stop the release</h3><p>Find ${bugs.length} bugs in 60 seconds.</p><button class="btn solid" id="hunt" type="button">Play the game</button></li>
     </ul>
@@ -108,6 +108,7 @@ const html = `<!doctype html>
     <p>I test software for a living, so my resume has to pass tests as well. Press the button, and real checks run on this page in front of you: are my dates right, does the PDF download, is the text easy to read?</p>
   </div>
   <div class="report">
+    <button class="btn solid" id="run-here" type="button">Run the tests</button>
     <div class="tag" id="tag" data-state="idle">
       <h2 class="tag-title">Test report</h2>
       <dl>
@@ -117,7 +118,6 @@ const html = `<!doctype html>
       </dl>
       <p class="stamp" id="stamp" aria-hidden="true"></p>
     </div>
-    <button class="btn" id="run-here" type="button">Run the tests</button>
   </div>
   <div>
     <p id="runner-msg" role="status">Ready when you are. Press “Run the tests”.</p>

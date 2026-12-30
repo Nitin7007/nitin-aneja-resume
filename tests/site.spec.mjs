@@ -216,6 +216,7 @@ test('opens the tab named in the link, and moves with arrow keys', async ({ page
 test('tests explain themselves, run only when asked, and pass the second time too', async ({ page }) => {
   await visit(page, ['tests']);
   await expect(page.locator('.tests-intro')).toContainText('real checks run on this page in front of you');
+  await expect(page.locator('#run-here'), 'the button is on the first screen').toBeInViewport({ ratio: 1 });
   await expect(page.locator('#checks .result', { hasText: 'Not run yet' })).toHaveCount(14);
   for (const time of [1, 2]) {
     await page.locator('#run-here').click();
