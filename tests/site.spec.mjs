@@ -445,26 +445,32 @@ test('the full profile stays open during the game', async ({ page }) => {
   await expect(more).not.toHaveAttribute('open');
 });
 
-test('a bug walks by once, and can be squashed', async ({ page }) => {
+test('a bug walks by, comes back if missed, and stays away once squashed', async ({ page }) => {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.clock.install();
   await page.reload();
-  await page.clock.runFor(11_000);
-  await expect(page.locator('.critter')).toHaveCount(0);
-  await page.clock.runFor(1_500);
   const bug = page.getByRole('button', { name: 'Squash the bug' });
+  await page.clock.runFor(5_000);
+  await expect(bug).toHaveCount(0);
+  await page.clock.runFor(1_500);
   await expect(bug).toBeInViewport();
-  await page.waitForTimeout(1_000);
+  // Missed: skip to the end of the walk.
+  await bug.evaluate(el => el.getAnimations()[0].finish());
+  await expect(bug).toHaveCount(0);
+  await page.clock.runFor(20_500);
+  await expect(bug).toBeInViewport();
   await bug.dispatchEvent('click');
   await expect(page.locator('.critter-note')).toHaveText('Bug fixed. Found in production, of course.');
   await expect(page.locator('.critter-note')).toBeInViewport({ ratio: 1 });
   await page.clock.runFor(4_100);
   await expect(page.locator('.critter-note')).toHaveCount(0);
+  await page.clock.runFor(60_000);
+  await expect(bug).toHaveCount(0);
   await page.reload();
-  await page.clock.runFor(13_000);
-  await expect(page.locator('.critter')).toHaveCount(0);
+  await page.clock.runFor(60_000);
+  await expect(bug).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
