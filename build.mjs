@@ -63,7 +63,7 @@ const html = `<!doctype html>
     <a data-spot id="linkedin" href="${esc(r.linkedin)}" ${newTab}>LinkedIn</a>${r.repo ? `\n    <a href="${esc(r.repo)}" ${newTab}>Source and tests</a>` : ''}
   </p>
   <p><a data-spot class="btn solid" id="pdf" href="${esc(r.pdf)}" download>Download resume (PDF)</a></p>
-  <p class="credit">Built with Claude, an AI assistant. Tested by me.</p>
+  <p class="credit">Built with Claude, an AI assistant. Tested by me, because someone had to.</p>
 </header>
 <nav class="js" aria-label="Sections"><div class="tabs" role="tablist">
   ${[['about', 'About'], ['work', 'Work'], ['projects', 'Projects'], ['skills', 'Skills'], ['tests', 'Tests'], ...(npx ? [['ask', 'Ask AI']] : [])].map(([id, label]) => `<button role="tab" type="button" id="tab-${id}" aria-controls="${id}">${label}</button>`).join('\n  ')}
@@ -161,7 +161,7 @@ ${npx ? `<div class="panel js" id="ask">
   <dl class="stats"><div id="clockbox"><dt>Time</dt><dd id="clock"></dd></div><div><dt>Score</dt><dd id="score"></dd></div><div><dt>Fixed</dt><dd id="fixed"></dd></div></dl>
   <p class="actions"><button class="btn" id="catch" type="button"></button><button class="btn" id="exit" type="button">Quit</button></p>
 </div>
-<footer class="credit foot">Built with Claude, an AI assistant. Tested by me.</footer>
+<footer class="credit foot">Built with Claude, an AI assistant. Tested by me, because someone had to.</footer>
 ${scoreKey ? `<dialog id="report" aria-labelledby="report-title">
   <h2 id="report-title">Report a bug in Nitin</h2>
   <form id="report-form" data-key="${esc(scoreKey)}">

@@ -234,7 +234,6 @@ test('shows my experience on the first phone screen', async ({ page, isMobile })
   test.skip(!isMobile, 'Laptops show everything at once');
   const top = await page.locator('nav').evaluate(e => e.getBoundingClientRect().top);
   expect(top).toBeLessThan(page.viewportSize().height / 2);
-  await expect(page.locator('.credit:visible')).toHaveCount(1);
 });
 
 test('job lines open one at a time', async ({ page }) => {
@@ -581,4 +580,12 @@ test('the bug report knows which skills are not really missing', async ({ page }
   await expect(reply).toContainText('Playwright');
   await skill.fill('');
   await expect(reply).toContainText('Feature request');
+  // On a phone, every field gets the full width.
+  if (page.viewportSize().width < 600) {
+    for (const label of ['Your name', /^Company/, /^Email/]) expect((await box.getByLabel(label).boundingBox()).width).toBeGreaterThan(250);
+  }
+});
+
+test('says who built it and who tested it', async ({ page }) => {
+  await expect(page.locator('.credit:visible')).toHaveText('Built with Claude, an AI assistant. Tested by me, because someone had to.');
 });
