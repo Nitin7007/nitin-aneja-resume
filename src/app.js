@@ -2,9 +2,7 @@ import { $, calm, make, openTab } from './tabs.js';
 import { checks, CheckError } from './checks.js';
 import { findEvidence } from './evidence.js';
 import './game.js';
-import './suit.js';
 import './away.js';
-import './critter.js';
 
 const pause = ms => new Promise(done => setTimeout(done, calm.matches ? 0 : ms));
 
@@ -78,10 +76,24 @@ async function runChecks() {
   $('#runner-msg').textContent = failed.length
     ? 'Something is wrong. See the red results.'
     : `All ${real} tests passed. The last one is a joke.`;
+  showBadge(real - failed.length, real);
   buttons.forEach(b => { b.disabled = false; });
   $('#run').textContent = $('#run-here').textContent = 'Run the tests again';
   running = false;
 }
+/** The line under my details: a real result, from the moment the page has loaded. */
+function showBadge(passed, total) {
+  $('#badge').textContent = passed === total ? `This page just passed ${passed} of ${total} tests` : `${passed} of ${total} tests passed. See why`;
+  $('#badge').dataset.state = passed === total ? 'pass' : 'fail';
+}
+async function testOnArrival() {
+  const real = checks.filter(c => !c.fails);
+  let passed = 0;
+  for (const check of real) { try { await check.run(); passed += 1; } catch { /* counted as not passed */ } }
+  showBadge(passed, real.length);
+}
+if (document.readyState === 'complete') testOnArrival(); else addEventListener('load', () => setTimeout(testOnArrival));
+$('#badge').addEventListener('click', runChecks);
 $('#run').addEventListener('click', runChecks);
 $('#run-here').addEventListener('click', runChecks);
 
@@ -125,3 +137,6 @@ $('#copy')?.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('#command').textContent); $('#copy').textContent = 'Copied'; }
   catch { $('#copy').textContent = 'Could not copy. Select the text instead.'; }
 });
+
+console.log('%cLooking for bugs in here too?', 'font:700 20px sans-serif;color:#b3202a',
+  '\nYou are my kind of person. The tests are in the "Tests" tab, and my email is on the page.\nNitin');

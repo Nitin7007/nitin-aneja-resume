@@ -1,6 +1,5 @@
 import { bugs } from './src/bugs.js';
 import { findEvidence } from './mcp/evidence.mjs';
-import { reactor } from './reactor.mjs';
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 const r = JSON.parse(readFileSync('resume.json', 'utf8'));
@@ -64,10 +63,7 @@ const html = `<!doctype html>
     <a data-spot id="linkedin" href="${esc(r.linkedin)}" ${newTab}>LinkedIn</a>${r.repo ? `\n    <a href="${esc(r.repo)}" ${newTab}>Source and tests</a>` : ''}
   </p>
   <p><a data-spot class="btn solid" id="pdf" href="${esc(r.pdf)}" download>Download resume (PDF)</a></p>
-  <div class="fan js">
-    <button id="suit" type="button" aria-pressed="false">${reactor}<span><span id="suit-label">Suit up</span> <small id="suit-why">(yes, I’m an Iron Man fan)</small></span></button>
-    <p id="suit-msg" role="status"></p>
-  </div>
+  <button class="badge js" id="badge" type="button">Testing this page…</button>
   <p class="credit">Built with Claude, an AI assistant. Tested by me.</p>
 </header>
 <nav class="js" aria-label="Sections"><div class="tabs" role="tablist">
@@ -166,6 +162,7 @@ ${npx ? `<div class="panel js" id="ask">
   <dl class="stats"><div id="clockbox"><dt>Time</dt><dd id="clock"></dd></div><div><dt>Score</dt><dd id="score"></dd></div><div><dt>Fixed</dt><dd id="fixed"></dd></div></dl>
   <p class="actions"><button class="btn" id="catch" type="button"></button><button class="btn" id="exit" type="button">Quit</button></p>
 </div>
+<footer class="credit foot">Built with Claude, an AI assistant. Tested by me.</footer>
 <dialog id="code-box" aria-labelledby="code-title">
   <div class="code-body">
   <p class="tip" id="code-count"></p>
@@ -190,7 +187,7 @@ ${npx ? `<div class="panel js" id="ask">
   <div id="missed"><h3>Bugs that got past you <small>(click one to see where it was)</small></h3><ul></ul></div>
   <p class="race" id="race"></p>
   <div id="cert-offer" hidden><p><strong>You are now a Certified Bug Hunter.</strong></p><button class="btn" id="cert" type="button">Download my certificate</button></div>
-  <p class="actions"><button class="btn solid" id="again" type="button">Play again</button>${scoreKey ? '<button class="btn" id="send" type="button">Send Nitin my score</button>' : ''}<button class="btn" id="share" type="button">Copy score</button><button class="btn" id="done" type="button">Close</button></p>
+  <p class="actions"><button class="btn solid" id="again" type="button">Play again</button>${scoreKey ? '<button class="btn" id="send" type="button">Send Nitin my score</button>' : ''}<button class="btn" id="done" type="button">Close</button></p>
   </div>
   <form id="cert-form" hidden>
     <label for="cert-name">Name on the certificate</label><input id="cert-name" required maxlength="40" pattern=".*\\S.*" title="A certificate needs a name on it." autocomplete="name">

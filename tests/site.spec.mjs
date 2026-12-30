@@ -43,8 +43,7 @@ test('passes its own checks', async ({ page }) => {
   await expect(page.locator('#checks li[data-state=expected]')).toHaveCount(1);
 });
 
-for (const suit of [false, true]) test(`each bug is caught by its own check and no other${suit ? ', suited up' : ''}`, async ({ page }) => {
-  if (suit) await page.locator('#suit').click();
+test('each bug is caught by its own check and no other', async ({ page }) => {
   const results = await page.evaluate(async () => {
     const { bugs } = await import('/bugs.js');
     const { checks } = await import('/checks.js');
@@ -152,27 +151,24 @@ test('explains the AI setup only when there is a link to install from', async ({
   if (published) await expect(page.locator('#command')).toHaveText(`claude mcp add --scope user nitin-aneja-resume -- npx -y github:${process.env.GITHUB_REPOSITORY}`);
 });
 
-for (const mode of ['resume', 'suit']) {
-  test(`has no accessibility violations, ${mode}`, async ({ page }) => {
-    if (mode === 'suit') await page.locator('#suit').click();
-    await page.locator('#run').click();
-    await expect(page.locator('#stamp')).toHaveText('Passed');
-    for (const tab of tabs) {
-      await visit(page, [tab]);
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations.map(v => `${tab} ${v.id}: ${v.nodes.map(n => n.target).join(' ')}`)).toEqual([]);
-    }
-    const audit = async () => (await new AxeBuilder({ page }).analyze()).violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(' ')}`);
-    await visit(page, ['about']);
-    await page.locator('#hunt').click();
-    expect(await audit()).toEqual([]);
-    await page.locator('#start').click();
-    await fix(page, bugs[0]);
-    for (const bug of bugs.slice(1)) await fix(page, bug);
-    await expect(page.locator('#result')).toBeVisible();
-    expect(await audit()).toEqual([]);
-  });
-}
+test('has no accessibility violations', async ({ page }) => {
+  await page.locator('#run').click();
+  await expect(page.locator('#stamp')).toHaveText('Passed');
+  for (const tab of tabs) {
+    await visit(page, [tab]);
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map(v => `${tab} ${v.id}: ${v.nodes.map(n => n.target).join(' ')}`)).toEqual([]);
+  }
+  const audit = async () => (await new AxeBuilder({ page }).analyze()).violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(' ')}`);
+  await visit(page, ['about']);
+  await page.locator('#hunt').click();
+  expect(await audit()).toEqual([]);
+  await page.locator('#start').click();
+  await fix(page, bugs[0]);
+  for (const bug of bugs.slice(1)) await fix(page, bug);
+  await expect(page.locator('#result')).toBeVisible();
+  expect(await audit()).toEqual([]);
+});
 
 test('fits a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 340, height: 700 });
@@ -207,9 +203,6 @@ test('needs no scrolling on a laptop', async ({ page, isMobile }) => {
     const extra = await page.evaluate(() => [document.documentElement, document.querySelector('.side'), document.querySelector('.panel:not([hidden])')].map(e => e.scrollHeight - e.clientHeight));
     expect(extra, path.join(' ')).toEqual([0, 0, 0]);
   }
-  await page.locator('#suit').click();
-  await expect(page.locator('#suit-msg')).toContainText('ready');
-  expect(await page.locator('.side').evaluate(e => e.scrollHeight - e.clientHeight)).toBe(0);
 });
 
 test('opens the tab named in the link, and moves with arrow keys', async ({ page }) => {
@@ -221,21 +214,25 @@ test('opens the tab named in the link, and moves with arrow keys', async ({ page
   await expect(page.locator('#projects')).toBeHidden();
 });
 
-test('suits up, runs the real tests, and powers down', async ({ page }) => {
-  await expect(page.locator('html')).not.toHaveClass(/suit/);
-  await page.getByRole('button', { name: 'Suit up' }).click();
-  await expect(page.locator('html')).toHaveClass(/suit/);
-  await expect(page.locator('#icon')).toHaveAttribute('href', 'icon-suit.svg');
-  await expect(page.locator('#suit-why')).toHaveText('Proof that a tester has a heart. Test passed.');
-  await expect(page.locator('#suit-msg')).toContainText('13 of 13 tests passed. The suit is ready.');
-  await page.getByRole('button', { name: 'Power down' }).click();
-  await expect(page.locator('#suit-msg')).toHaveText('Powering down…');
-  await expect(page.locator('#suit-msg')).toHaveText('Suit off. Back to work.');
-  await expect(page.locator('html')).not.toHaveClass(/suit/);
-  await expect(page.locator('#icon')).toHaveAttribute('href', 'icon-qa.svg');
-  await expect(page.locator('#suit-why')).toHaveText('(yes, I’m an Iron Man fan)');
-  await expect(page.locator('#suit-msg')).toBeEmpty();
-  for (const icon of ['icon-qa.svg', 'icon-suit.svg']) expect((await page.request.get(icon)).ok()).toBe(true);
+test('says how many tests the page passed on arrival, and opens the report', async ({ page }) => {
+  const badge = page.locator('#badge');
+  await expect(badge).toHaveText('This page just passed 13 of 13 tests');
+  await badge.click();
+  await expect(page.locator('#tests')).toBeVisible();
+  await expect(page.locator('#stamp')).toHaveText('Passed');
+});
+
+test('admits on arrival when a test fails', async ({ page }) => {
+  await page.route('**/*.pdf', route => route.fulfill({ status: 404 }));
+  await page.reload();
+  await expect(page.locator('#badge')).toHaveText('12 of 13 tests passed. See why');
+});
+
+test('shows my experience on the first phone screen', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Laptops show everything at once');
+  const top = await page.locator('nav').evaluate(e => e.getBoundingClientRect().top);
+  expect(top).toBeLessThan(page.viewportSize().height / 2);
+  await expect(page.locator('.credit:visible')).toHaveCount(1);
 });
 
 test('job lines open one at a time', async ({ page }) => {
@@ -276,17 +273,6 @@ test('sends people without Claude Code to the skill search', async ({ page }) =>
   await expect(page.getByLabel(/Click a skill/)).toBeFocused();
 });
 
-test('the suit spreads out, and shrinks back the same way', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  const moving = () => page.evaluate(() => document.getAnimations().filter(a => a.animationName === 'suit')
-    .map(a => `${a.effect.pseudoElement} ${a.effect.getTiming().direction}`));
-  await page.locator('#suit').click();
-  await expect.poll(moving, { intervals: [30] }).toEqual(['::view-transition-new(root) normal']);
-  await expect(page.locator('#suit-msg')).toContainText('ready');
-  await page.locator('#suit').click();
-  await expect.poll(moving, { intervals: [30] }).toEqual(['::view-transition-old(root) reverse']);
-});
-
 test('the full profile is open, and can be collapsed', async ({ page }) => {
   const rest = page.locator('.more p');
   await expect(rest).toBeVisible();
@@ -311,8 +297,6 @@ test('the tab title calls visitors back, and returns to normal', async ({ page }
   await play(page, 'Play without a timer');
   await leaveAndReturn('Bugs are escaping!');
   await page.locator('#exit').click();
-  await page.locator('#suit').click();
-  await leaveAndReturn('The suit misses you!');
 });
 
 test('says what kind of tester I am, right under my name', async ({ page }) => {
@@ -443,59 +427,6 @@ test('the full profile stays open during the game', async ({ page }) => {
   await expect(more).toHaveAttribute('open');
   await page.getByText('More about me').click();
   await expect(more).not.toHaveAttribute('open');
-});
-
-test('a bug walks by, comes back if missed, and stays away once squashed', async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.clock.install();
-  await page.reload();
-  const bug = page.getByRole('button', { name: 'Squash me!' });
-  await page.clock.runFor(5_000);
-  await expect(bug).toHaveCount(0);
-  await page.clock.runFor(1_500);
-  await expect(bug).toBeInViewport();
-  await expect(page.locator('.critter-says')).toHaveText('Squash me!');
-  // Missed: skip to the end of the walk.
-  await bug.evaluate(el => el.getAnimations()[0].finish());
-  await expect(bug).toHaveCount(0);
-  await page.clock.runFor(20_500);
-  await expect(bug).toBeInViewport();
-  await bug.dispatchEvent('click');
-  await expect(page.locator('.critter-note')).toHaveText('Bug fixed. Found in production, of course.');
-  await expect(page.locator('.critter-note')).toBeInViewport({ ratio: 1 });
-  await page.clock.runFor(4_100);
-  await expect(page.locator('.critter-note')).toHaveCount(0);
-  await page.clock.runFor(60_000);
-  await expect(bug).toHaveCount(0);
-  await page.reload();
-  await page.clock.runFor(60_000);
-  await expect(bug).toHaveCount(0);
-  expect(errors).toEqual([]);
-});
-
-test('no bug walks by for people who prefer less motion', async ({ page }) => {
-  await page.clock.install();
-  await page.reload();
-  await page.clock.runFor(20_000);
-  await expect(page.locator('.critter')).toHaveCount(0);
-});
-
-test('hints come from a bug, or from the reactor when the suit is on', async ({ page }) => {
-  await page.clock.install();
-  for (const icon of ['icon-qa.svg', 'icon-suit.svg']) {
-    if (icon === 'icon-suit.svg') {
-      await page.locator('#suit').click();
-      await page.clock.runFor(3_000);
-      await expect(page.locator('#icon')).toHaveAttribute('href', icon);
-    }
-    await play(page, 'Play without a timer');
-    await page.clock.runFor(8_300);
-    await expect(page.locator('#hint')).toBeVisible();
-    await expect(page.locator('#hint img')).toHaveAttribute('src', new RegExp(`${icon}$`));
-    await page.locator('#exit').click();
-  }
 });
 
 test('only a full win earns a certificate, with the name on it', async ({ page }) => {

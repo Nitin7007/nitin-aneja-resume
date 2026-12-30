@@ -58,8 +58,6 @@ function draw() {
 /** Pops a hint up near the tabs. The bar below says the same, for screen readers. */
 function popUp(text) {
   $('#hint p').textContent = text;
-  // The same icon as the browser tab: a bug, or the reactor when the suit is on.
-  $('#hint img').src = $('#icon').href;
   $('#hint').hidden = false;
   if (!calm.matches) $('#hint').animate([{ transform: 'translateY(-120%)' }, { transform: 'translateY(8px)', offset: 0.7 }, {}], { duration: 450, easing: 'ease-out' });
 }
@@ -219,11 +217,6 @@ function finish() {
   $('#race').textContent = `My automated tests found ${race.found === bugs.length ? `all ${race.found}` : race.found} in ${race.ms} ms.`;
   offerCertificate(won ? { bugs: bugs.length, points: score, seconds: timed && took } : null);
   offerToSend({ points: score, bugs_fixed: `${fixed.length} of ${bugs.length}`, timer: timed ? 'On' : 'Off' });
-  $('#share').textContent = 'Copy score';
-  $('#share').onclick = async () => {
-    const text = `I fixed ${fixed.length} of ${bugs.length} bugs on Nitin Aneja's resume and scored ${score}. Can you beat that? ${location.origin}${location.pathname}`;
-    try { await navigator.clipboard.writeText(text); $('#share').textContent = 'Copied'; } catch { $('#share').textContent = 'Could not copy'; }
-  };
   $('#result').showModal();
   if (won) confetti();
 }
