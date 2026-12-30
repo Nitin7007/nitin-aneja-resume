@@ -11,7 +11,7 @@ const pause = ms => new Promise(done => setTimeout(done, calm.matches ? 0 : ms))
 
 const dedent = code => { const pad = code.match(/\n( *)\S[^\n]*$/)?.[1].length ?? 0; return code.replaceAll(`\n${' '.repeat(pad)}`, '\n'); };
 const rows = checks.map((check, i) => {
-  const result = make('span', { className: 'result', textContent: 'Waiting' });
+  const result = make('span', { className: 'result', textContent: 'Not run yet' });
   const detail = make('p', { className: 'detail', hidden: true });
   const button = make('button', { type: 'button', ariaHasPopup: 'dialog', onclick: () => showCode(i) }, make('span', { textContent: check.name }), result);
   const row = make('li', {}, button, detail);
@@ -26,7 +26,7 @@ function showCode(i) {
   const { row, result } = rows[shown];
   $('#code-count').textContent = `Test ${shown + 1} of ${checks.length}`;
   $('#code-title').textContent = checks[shown].name;
-  $('#code-result').textContent = result.textContent === 'Waiting' ? 'Not run yet' : result.textContent;
+  $('#code-result').textContent = result.textContent;
   $('#code-box').dataset.state = row.dataset.state ?? 'idle';
   $('#code-text').textContent = dedent(checks[shown].run.toString());
   $('#code-text').parentElement.scrollTo(0, 0);
@@ -47,7 +47,7 @@ async function runChecks() {
   scrollTo(0, 0);
   buttons.forEach(b => { b.disabled = true; });
   $('#stamp').textContent = '';
-  rows.forEach(({ row, result, detail }) => { row.dataset.state = 'idle'; result.textContent = 'Waiting'; detail.hidden = true; });
+  rows.forEach(({ row, result, detail }) => { row.dataset.state = 'idle'; result.textContent = 'Not run yet'; detail.hidden = true; });
   $('#tag').dataset.state = 'running';
   $('#tag-date').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   $('#runner-msg').textContent = 'Running…';
@@ -56,15 +56,13 @@ async function runChecks() {
   for (const [i, check] of checks.entries()) {
     const { row, result, detail } = rows[i];
     let error = null;
-    const start = performance.now();
     try { await check.run(); } catch (e) { error = e; }
-    const ms = performance.now() - start;
     const good = Boolean(error) === Boolean(check.fails);
     if (!good) failed.push(check.name);
     row.dataset.state = !good ? 'fail' : check.fails ? 'expected' : 'pass';
-    result.textContent = !good ? 'Failed' : check.fails ? 'Failed on purpose' : `Passed, ${ms < 1 ? 'under 1' : Math.round(ms)} ms`;
+    result.textContent = !good ? 'Failed' : check.fails ? 'Failed, as it should. This one is a joke.' : 'Passed';
     if (error) {
-      detail.textContent = check.fails ? `Claude helped build this page. I still test it.` : error instanceof CheckError ? `Expected ${error.expected}. Got ${error.received}.` : String(error);
+      detail.textContent = check.fails ? `Claude helped build this page, so I test it.` : error instanceof CheckError ? `Expected ${error.expected}. Got ${error.received}.` : String(error);
       detail.hidden = false;
     }
     $('#tag-count').textContent = `Testing ${i + 1} of ${checks.length}`;
@@ -76,8 +74,8 @@ async function runChecks() {
   $('#stamp').textContent = failed.length ? 'Rejected' : 'Passed';
   $('#tag-count').textContent = failed.length ? `${failed.length} problems found`.replace(/^1 problems/, '1 problem') : `${real} tests passed`;
   $('#runner-msg').textContent = failed.length
-    ? 'Something is wrong. See the red results.'
-    : `All ${real} tests passed. The last one is a joke.`;
+    ? 'Something is wrong with this page. See the red lines.'
+    : `All ${real} tests passed. This page works as it should.`;
   buttons.forEach(b => { b.disabled = false; });
   $('#run').textContent = $('#run-here').textContent = 'Run the tests again';
   running = false;

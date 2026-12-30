@@ -213,9 +213,10 @@ test('opens the tab named in the link, and moves with arrow keys', async ({ page
   await expect(page.locator('#projects')).toBeHidden();
 });
 
-test('tests run only when asked, and pass the second time too', async ({ page }) => {
+test('tests explain themselves, run only when asked, and pass the second time too', async ({ page }) => {
   await visit(page, ['tests']);
-  await expect(page.locator('#checks .result', { hasText: 'Waiting' })).toHaveCount(14);
+  await expect(page.locator('.tests-intro')).toContainText('real checks run on this page in front of you');
+  await expect(page.locator('#checks .result', { hasText: 'Not run yet' })).toHaveCount(14);
   for (const time of [1, 2]) {
     await page.locator('#run-here').click();
     await expect(page.locator('#runner-msg'), `run ${time}`).toContainText('All 13 tests passed');

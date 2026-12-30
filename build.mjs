@@ -103,6 +103,10 @@ const html = `<!doctype html>
   <dl id="skill-list">${Object.entries(r.skills).map(([k, v]) => `<div data-spot><dt>${esc(k)}</dt><dd>${v.split(', ').map(skill).join(' ')}</dd></div>`).join('')}</dl>
 </section></div>
 <div class="panel js" id="tests">
+  <div class="tests-intro">
+    <h2>This page gets tested too</h2>
+    <p>I test software for a living, so my resume has to pass tests as well. Press the button, and real checks run on this page in front of you: are my dates right, does the PDF download, is the text easy to read?</p>
+  </div>
   <div class="report">
     <div class="tag" id="tag" data-state="idle">
       <h2 class="tag-title">Test report</h2>
@@ -116,8 +120,8 @@ const html = `<!doctype html>
     <button class="btn" id="run-here" type="button">Run the tests</button>
   </div>
   <div>
-    <p id="runner-msg" role="status">Quick tests that check this page, live.</p>
-    <p class="tip">Click a test to see its code.</p>
+    <p id="runner-msg" role="status">Ready when you are. Press “Run the tests”.</p>
+    <p class="tip">Each line is one check. Click it to see the code behind it.</p>
     <ol id="checks"></ol>
   </div>
 </div>
