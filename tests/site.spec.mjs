@@ -510,10 +510,12 @@ test('a bug in Nitin can be reported, and lands in my inbox', async ({ page }) =
 
   await open.click();
   await expect(box.getByLabel('Your name')).toBeHidden();
+  await expect(box.getByLabel('Tell me more')).toBeVisible();
   await send.click();
   expect(sent, 'a bug must be picked').toHaveLength(0);
   for (const [bug, reply] of [['I can’t find anything wrong', 'Cannot reproduce Try again in an interview.'], ['Nitin finds too many bugs', 'Closed: works as designed This is a feature. Some teams even pay for it.'],
-    ['Something else', 'Status: Open Assigned to Nitin. Tell me more below.'], ['Nitin doesn’t work at our company yet', 'Severity: Critical Suggested fix: schedule an interview.']]) {
+    ['Not the right fit for our company', 'Needs more information What would make it a fit? Honest feedback is welcome.'], ['A skill we need is missing', 'Feature request Tell me which one, and it goes on my learning list.'],
+    ['Something else', 'Status: Open Assigned to Nitin.'], ['Nitin doesn’t work at our company yet', 'Severity: Critical Suggested fix: schedule an interview.']]) {
     await box.getByLabel(bug).check();
     await expect(page.locator('#report-reply')).toHaveText(reply);
   }
@@ -548,9 +550,35 @@ test('a bug in Nitin can be reported, and lands in my inbox', async ({ page }) =
   await box.getByLabel('Your name').fill('Asha');
   await send.click();
   expect(sent, 'something else needs a message').toHaveLength(2);
-  await box.getByLabel('Message').fill('Too modest');
+  await box.getByLabel('Describe the bug').fill('  ');
+  await send.click();
+  expect(sent, 'spaces are not a message').toHaveLength(2);
+  await box.getByLabel('Describe the bug').fill('Too modest');
   await send.click();
   await expect(page.locator('#report-done')).toBeVisible();
   expect(sent[2]).toMatchObject({ subject: 'Resume bug from Asha: Something else', message: 'Too modest', company: 'Not given' });
   expect(sent[2]).not.toHaveProperty('email');
+});
+
+test('the bug report knows which skills are not really missing', async ({ page }) => {
+  const open = page.getByRole('button', { name: 'Report a bug', exact: true });
+  if (!await open.count()) return;
+  await open.click();
+  const box = page.locator('#report');
+  const reply = page.locator('#report-reply');
+  // Typing first is fine: it counts as "Something else".
+  await box.getByLabel('Tell me more').fill('Hello');
+  await expect(box.getByLabel('Something else')).toBeChecked();
+  await expect(box.getByLabel('Describe the bug')).toHaveValue('Hello');
+  await box.getByLabel('A skill we need is missing').check();
+  const skill = box.getByLabel('Which skill?');
+  await skill.fill('Kubernetes');
+  await expect(reply).toContainText('Feature request');
+  await skill.fill('javascript');
+  await expect(reply).toHaveText('Duplicate: already on my resume JavaScript. Look in the Skills tab.');
+  await skill.fill('Kubernetes, playwright and Selenium');
+  await expect(reply).toContainText('Duplicate: already on my resume');
+  await expect(reply).toContainText('Playwright');
+  await skill.fill('');
+  await expect(reply).toContainText('Feature request');
 });

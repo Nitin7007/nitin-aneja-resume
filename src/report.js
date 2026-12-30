@@ -2,22 +2,39 @@ import { $, $$ } from './tabs.js';
 import { post } from './send.js';
 
 /** "Report a bug in Nitin": a contact form that behaves like a bug tracker. */
+/** For each bug: the status, the reply, and what the text box asks. */
 const replies = {
-  job: ['Severity: Critical', 'Suggested fix: schedule an interview.'],
-  none: ['Cannot reproduce', 'Try again in an interview.'],
-  picky: ['Closed: works as designed', 'This is a feature. Some teams even pay for it.'],
-  other: ['Status: Open', 'Assigned to Nitin. Tell me more below.'],
+  job: ['Severity: Critical', 'Suggested fix: schedule an interview.', 'About the job', 'Role, team, location'],
+  skill: ['Feature request', 'Tell me which one, and it goes on my learning list.', 'Which skill?', 'For example: Cypress'],
+  fit: ['Needs more information', 'What would make it a fit? Honest feedback is welcome.', 'What doesn’t fit?', 'Experience, location, something else'],
+  none: ['Cannot reproduce', 'Try again in an interview.', 'Anything to add?', 'Compliments are bugs too'],
+  picky: ['Closed: works as designed', 'This is a feature. Some teams even pay for it.', 'Which bug hurt the most?', 'No hard feelings'],
+  other: ['Status: Open', 'Assigned to Nitin.', 'Describe the bug', 'Steps to reproduce, if you have them'],
 };
 const box = $('#report');
 const form = $('#report-form');
 const picked = () => form.elements.bug.value;
 
+/** Skills on my resume that the visitor just called missing. */
+const alreadyThere = text => $$('.chip').map(c => c.textContent)
+  .filter(skill => new RegExp(`(?<![a-z0-9])${skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9])`, 'i').test(text));
+
 function answer() {
-  const [status, fix] = replies[picked()];
-  $('#report-status').textContent = status;
-  $('#report-fix').textContent = fix;
+  const text = $('#report-text');
+  // Typing before picking is fine too.
+  if (!picked()) form.elements.bug.value = 'other';
+  let [status, fix, label, example] = replies[picked()];
+  const known = picked() === 'skill' ? alreadyThere(text.value) : [];
+  if (known.length) [status, fix] = ['Duplicate: already on my resume', `${new Intl.ListFormat('en').format(known)}. Look in the Skills tab.`];
+  if ($('#report-status').textContent !== status || $('#report-fix').textContent !== fix) {
+    $('#report-status').textContent = status;
+    $('#report-fix').textContent = fix;
+  }
   $('#report-reply').dataset.bug = picked();
-  $('#report-text').required = picked() === 'other';
+  $('#report-ask').textContent = label;
+  text.placeholder = example;
+  text.required = ['skill', 'other'].includes(picked());
+  text.setCustomValidity(text.required && text.value && !text.value.trim() ? 'Spaces do not count, I checked.' : '');
   $('#report-more').hidden = false;
 }
 
@@ -25,6 +42,10 @@ function open() {
   form.reset();
   form.hidden = false;
   $('#report-done').hidden = $('#report-more').hidden = true;
+  $('#report-ask').textContent = 'Tell me more';
+  $('#report-text').placeholder = 'Pick a bug above, or just type here';
+  $('#report-text').required = false;
+  $('#report-text').setCustomValidity('');
   delete $('#report-reply').dataset.bug;
   $('#report-msg').textContent = '';
   box.showModal();
@@ -56,6 +77,7 @@ async function file(e) {
 if (form) {
   $('#go-report').addEventListener('click', open);
   form.addEventListener('change', e => { if (e.target.name === 'bug') answer(); });
+  $('#report-text').addEventListener('input', answer);
   form.addEventListener('submit', file);
   $$('#report-cancel, #report-close').forEach(b => b.addEventListener('click', () => box.close()));
 }

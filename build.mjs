@@ -167,18 +167,20 @@ ${scoreKey ? `<dialog id="report" aria-labelledby="report-title">
   <form id="report-form" data-key="${esc(scoreKey)}">
     <fieldset><legend>What did you find?</legend>
       <label><input type="radio" name="bug" value="job" required> Nitin doesn’t work at our company yet</label>
+      <label><input type="radio" name="bug" value="skill"> A skill we need is missing</label>
+      <label><input type="radio" name="bug" value="fit"> Not the right fit for our company</label>
       <label><input type="radio" name="bug" value="none"> I can’t find anything wrong</label>
       <label><input type="radio" name="bug" value="picky"> Nitin finds too many bugs</label>
       <label><input type="radio" name="bug" value="other"> Something else</label>
     </fieldset>
     <p id="report-reply" role="status"><strong id="report-status"></strong> <span id="report-fix"></span></p>
+    <p id="report-box"><label for="report-text" id="report-ask">Tell me more</label><textarea id="report-text" name="message" rows="2" maxlength="1000"></textarea></p>
     <div id="report-more" hidden>
       <div class="pair">
         <p><label for="report-name">Your name</label><input id="report-name" name="name" required maxlength="60" pattern=".*\\S.*" title="Your name, please. Spaces do not count, I checked." autocomplete="name"></p>
         <p><label for="report-company">Company <small>(optional)</small></label><input id="report-company" name="company" maxlength="80" autocomplete="organization"></p>
+        <p><label for="report-email">Email <small>(so I can reply)</small></label><input id="report-email" name="email" type="email" maxlength="120" autocomplete="email"></p>
       </div>
-      <p><label for="report-email">Email <small>(optional, but then I can reply)</small></label><input id="report-email" name="email" type="email" maxlength="120" autocomplete="email"></p>
-      <p><label for="report-text">Message <small>(steps to reproduce, job details, anything)</small></label><textarea id="report-text" name="message" rows="2" maxlength="1000"></textarea></p>
       <input type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true" aria-label="Leave this empty" hidden>
       <p class="tip">This lands in my inbox, through a service called Web3Forms.</p>
     </div>
