@@ -3,6 +3,7 @@ import { checks, CheckError } from './checks.js';
 import { findEvidence } from './evidence.js';
 import './game.js';
 import './away.js';
+import './report.js';
 
 const pause = ms => new Promise(done => setTimeout(done, calm.matches ? 0 : ms));
 
@@ -39,27 +40,13 @@ $('#code-box').addEventListener('close', () => rows[shown].button.focus());
 
 const buttons = ['#run', '#run-here', '#hunt'].map($);
 let running = false;
-/** The game breaks the page on purpose, so an unfinished run would report bugs that are part of the game. */
-function stopForGame() {
-  rows.forEach(({ row, result, detail }) => { row.dataset.state = 'idle'; result.textContent = 'Waiting'; detail.hidden = true; });
-  $('#tag').dataset.state = 'idle';
-  $('#tag-count').textContent = $('#runner-msg').textContent = 'Not finished';
-  $('#badge').dataset.state = 'idle';
-  $('#badge-title').textContent = 'This page can test itself';
-  $('#badge-more').textContent = 'Click to watch the tests run.';
-  running = false;
-}
-
-/** Runs every test, one by one. On arrival it stays on the current tab, and the line under my details shows the count. */
-async function runChecks({ arriving = false } = {}) {
-  if (!arriving) { openTab('tests'); scrollTo(0, 0); }
+async function runChecks() {
   if (running) return;
   running = true;
-  if (!arriving) buttons.forEach(b => { b.disabled = true; });
+  openTab('tests');
+  scrollTo(0, 0);
+  buttons.forEach(b => { b.disabled = true; });
   $('#stamp').textContent = '';
-  const total = checks.filter(c => !c.fails).length;
-  $('#badge').dataset.state = 'running';
-  $('#badge-more').textContent = 'Real tests, running right now';
   rows.forEach(({ row, result, detail }) => { row.dataset.state = 'idle'; result.textContent = 'Waiting'; detail.hidden = true; });
   $('#tag').dataset.state = 'running';
   $('#tag-date').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -67,7 +54,6 @@ async function runChecks({ arriving = false } = {}) {
 
   const failed = [];
   for (const [i, check] of checks.entries()) {
-    if (document.body.classList.contains('hunting')) return stopForGame();
     const { row, result, detail } = rows[i];
     let error = null;
     const start = performance.now();
@@ -82,7 +68,6 @@ async function runChecks({ arriving = false } = {}) {
       detail.hidden = false;
     }
     $('#tag-count').textContent = `Testing ${i + 1} of ${checks.length}`;
-    $('#badge-title').textContent = `Testing this page… ${Math.min(i + 1, total)} of ${total}`;
     await pause(130);
   }
 
@@ -93,20 +78,10 @@ async function runChecks({ arriving = false } = {}) {
   $('#runner-msg').textContent = failed.length
     ? 'Something is wrong. See the red results.'
     : `All ${real} tests passed. The last one is a joke.`;
-  showBadge(real - failed.length, real);
   buttons.forEach(b => { b.disabled = false; });
   $('#run').textContent = $('#run-here').textContent = 'Run the tests again';
   running = false;
 }
-/** The line under my details: what just happened, and a way to see it. */
-function showBadge(passed, total) {
-  $('#badge-title').textContent = passed === total ? 'This page just tested itself' : 'This page found a problem in itself';
-  $('#badge-more').textContent = `${passed} of ${total} tests passed. Click to watch them run.`;
-  $('#badge').dataset.state = passed === total ? 'pass' : 'fail';
-}
-const arrive = () => runChecks({ arriving: true });
-if (document.readyState === 'complete') arrive(); else addEventListener('load', () => setTimeout(arrive));
-$('#badge').addEventListener('click', () => runChecks());
 $('#run').addEventListener('click', () => runChecks());
 $('#run-here').addEventListener('click', () => runChecks());
 
@@ -142,7 +117,6 @@ $('#skill-list').addEventListener('click', e => {
 });
 $('#all-skills').addEventListener('click', () => { $('#term').value = ''; search(); $('#term').focus(); });
 addEventListener('beforeprint', () => document.querySelectorAll('main details').forEach(d => { d.name = ''; d.open = true; }));
-for (const id of ['#go-search', '#ask-skip']) $(id)?.addEventListener('click', () => { openTab('skills'); $('#term').focus(); });
 
 /* Setup steps */
 
@@ -150,6 +124,8 @@ $('#copy')?.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('#command').textContent); $('#copy').textContent = 'Copied'; }
   catch { $('#copy').textContent = 'Could not copy. Select the text instead.'; }
 });
+
+$('#ask-skip')?.addEventListener('click', () => { openTab('skills'); $('#term').focus(); });
 
 console.log('%cLooking for bugs in here too?', 'font:700 20px sans-serif;color:#b3202a',
   '\nYou are my kind of person. The tests are in the "Tests" tab, and my email is on the page.\nNitin');

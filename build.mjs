@@ -63,7 +63,6 @@ const html = `<!doctype html>
     <a data-spot id="linkedin" href="${esc(r.linkedin)}" ${newTab}>LinkedIn</a>${r.repo ? `\n    <a href="${esc(r.repo)}" ${newTab}>Source and tests</a>` : ''}
   </p>
   <p><a data-spot class="btn solid" id="pdf" href="${esc(r.pdf)}" download>Download resume (PDF)</a></p>
-  <button class="badge js" id="badge" type="button"><span id="badge-title">Testing this page…</span><small id="badge-more">Real tests, running right now</small></button>
   <p class="credit">Built with Claude, an AI assistant. Tested by me.</p>
 </header>
 <nav class="js" aria-label="Sections"><div class="tabs" role="tablist">
@@ -80,8 +79,8 @@ const html = `<!doctype html>
   <dl class="figures">${r.figures.map(([n, label]) => `<div><dt>${esc(label)}</dt><dd>${esc(n)}</dd></div>`).join('')}</dl>
   <section class="choices js" aria-labelledby="choices-title"><h2 id="choices-title">Try it yourself</h2>
     <ul>
-      <li><h3>Look up a skill</h3><p>See where I have used it.</p><button class="btn" id="go-search" type="button">Look up a skill</button></li>
       <li><h3>Watch this page get tested</h3><p>My tests run on it, live.</p><button class="btn" id="run" type="button">Run the tests</button></li>
+      ${scoreKey ? '<li><h3>Report a bug in Nitin</h3><p>The fun way to contact me.</p><button class="btn" id="go-report" type="button">Report a bug</button></li>' : ''}
       <li><h3>Stop the release</h3><p>Find ${bugs.length} bugs in 60 seconds.</p><button class="btn solid" id="hunt" type="button">Play the game</button></li>
     </ul>
   </section>
@@ -163,6 +162,31 @@ ${npx ? `<div class="panel js" id="ask">
   <p class="actions"><button class="btn" id="catch" type="button"></button><button class="btn" id="exit" type="button">Quit</button></p>
 </div>
 <footer class="credit foot">Built with Claude, an AI assistant. Tested by me.</footer>
+${scoreKey ? `<dialog id="report" aria-labelledby="report-title">
+  <h2 id="report-title">Report a bug in Nitin</h2>
+  <form id="report-form" data-key="${esc(scoreKey)}">
+    <fieldset><legend>What did you find?</legend>
+      <label><input type="radio" name="bug" value="job" required> Nitin doesn’t work at our company yet</label>
+      <label><input type="radio" name="bug" value="none"> I can’t find anything wrong</label>
+      <label><input type="radio" name="bug" value="picky"> Nitin finds too many bugs</label>
+      <label><input type="radio" name="bug" value="other"> Something else</label>
+    </fieldset>
+    <p id="report-reply" role="status"><strong id="report-status"></strong> <span id="report-fix"></span></p>
+    <div id="report-more" hidden>
+      <div class="pair">
+        <p><label for="report-name">Your name</label><input id="report-name" name="name" required maxlength="60" pattern=".*\\S.*" title="Your name, please. Spaces do not count, I checked." autocomplete="name"></p>
+        <p><label for="report-company">Company <small>(optional)</small></label><input id="report-company" name="company" maxlength="80" autocomplete="organization"></p>
+      </div>
+      <p><label for="report-email">Email <small>(optional, but then I can reply)</small></label><input id="report-email" name="email" type="email" maxlength="120" autocomplete="email"></p>
+      <p><label for="report-text">Message <small>(steps to reproduce, job details, anything)</small></label><textarea id="report-text" name="message" rows="2" maxlength="1000"></textarea></p>
+      <input type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true" aria-label="Leave this empty" hidden>
+      <p class="tip">This lands in my inbox, through a service called Web3Forms.</p>
+    </div>
+    <p class="actions"><button class="btn solid" id="report-send" type="submit">Send</button><button class="btn" id="report-cancel" type="button">Cancel</button></p>
+    <p id="report-msg" role="status"></p>
+  </form>
+  <div id="report-done" hidden><p><strong>Bug filed.</strong> <span id="report-thanks"></span></p><p class="actions"><button class="btn solid" id="report-close" type="button">Close</button></p></div>
+</dialog>` : ''}
 <dialog id="code-box" aria-labelledby="code-title">
   <div class="code-body">
   <p class="tip" id="code-count"></p>

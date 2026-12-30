@@ -70,7 +70,6 @@ const fix = async (page, bug) => {
 };
 
 test('the game can be won, and leaves the page as it was', async ({ page }) => {
-  await expect(page.locator('#badge')).toHaveAttribute('data-state', 'pass');
   const before = await page.locator('.part, .side').allTextContents();
   await play(page);
   for (const bug of bugs) await fix(page, bug);
@@ -180,8 +179,7 @@ test('fits a small phone', async ({ page }) => {
 });
 
 test('finds a skill, and admits when there is none', async ({ page }) => {
-  await page.getByRole('button', { name: 'Look up a skill' }).click();
-  await expect(page.getByLabel(/Click a skill/)).toBeFocused();
+  await visit(page, ['skills']);
   await page.getByLabel(/Click a skill/).fill('jenkins');
   await expect(page.locator('#results')).toContainText('QA Engineer, Capgemini');
   await page.getByLabel(/Click a skill/).fill('Kubernetes');
@@ -215,42 +213,20 @@ test('opens the tab named in the link, and moves with arrow keys', async ({ page
   await expect(page.locator('#projects')).toBeHidden();
 });
 
-test('visibly tests itself on arrival, and explains the result', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.reload();
-  const badge = page.locator('#badge');
-  await expect(badge).toContainText(/Testing this page… \d+ of 13/);
-  await expect(badge).toContainText('This page just tested itself');
-  await expect(badge).toContainText('13 of 13 tests passed. Click to watch them run.');
-  await expect(page.locator('#about')).toBeVisible();
-  // The Tests tab shows the same run. Nothing is still waiting.
+test('tests run only when asked, and pass the second time too', async ({ page }) => {
   await visit(page, ['tests']);
-  await expect(page.locator('#stamp')).toHaveText('Passed');
-  await expect(page.locator('#checks .result', { hasText: 'Waiting' })).toHaveCount(0);
-  await visit(page, ['about']);
-  await badge.click();
-  await expect(page.locator('#tests')).toBeVisible();
-  await expect(page.locator('#runner-msg')).toHaveText('Running…');
-  await expect(page.locator('#runner-msg')).toContainText('All 13 tests passed');
+  await expect(page.locator('#checks .result', { hasText: 'Waiting' })).toHaveCount(14);
+  for (const time of [1, 2]) {
+    await page.locator('#run-here').click();
+    await expect(page.locator('#runner-msg'), `run ${time}`).toContainText('All 13 tests passed');
+    await expect(failing(page)).toHaveCount(0);
+  }
 });
 
-test('starting the game early stops the arrival tests, without a false alarm', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.reload();
-  await expect(page.locator('#badge')).toContainText('Testing this page');
-  await page.evaluate(() => { document.querySelector('#hunt').click(); document.querySelector('#start').click(); });
-  await expect(page.locator('#badge')).toContainText('This page can test itself');
-  await page.locator('#exit').click();
-  await expect(failing(page)).toHaveCount(0);
-  await page.locator('#badge').click();
-  await expect(page.locator('#runner-msg')).toContainText('All 13 tests passed');
-});
-
-test('admits on arrival when a test fails', async ({ page }) => {
+test('names the test that fails', async ({ page }) => {
   await page.route('**/*.pdf', route => route.fulfill({ status: 404 }));
-  await page.reload();
-  await expect(page.locator('#badge')).toContainText('This page found a problem in itself');
-  await expect(page.locator('#badge')).toContainText('12 of 13 tests passed.');
+  await page.locator('#run').click();
+  await expect(page.locator('#stamp')).toHaveText('Rejected');
   await expect(failing(page)).toHaveText(['The PDF download works']);
 });
 
@@ -373,18 +349,18 @@ test('a player can send me the score, and hears if it fails', async ({ page }) =
   const send = page.getByRole('button', { name: 'Send', exact: true });
   await send.click();
   expect(sent, 'a name is required').toHaveLength(0);
-  await page.getByLabel('Your name').fill('   ');
+  await page.locator('#send-form').getByLabel('Your name').fill('   ');
   await send.click();
   expect(sent, 'spaces are not a name').toHaveLength(0);
-  await page.getByLabel('Your name').fill(' Test Player ');
-  await page.getByLabel('Phone').fill('not a number');
+  await page.locator('#send-form').getByLabel('Your name').fill(' Test Player ');
+  await page.locator('#send-form').getByLabel('Phone').fill('not a number');
   await send.click();
   expect(sent, 'the phone must look like one').toHaveLength(0);
-  await page.getByLabel('Company').fill('Stark Industries');
-  await page.getByLabel('Phone').fill('+00 (000) 000-0000');
+  await page.locator('#send-form').getByLabel('Company').fill('Stark Industries');
+  await page.locator('#send-form').getByLabel('Phone').fill('+00 (000) 000-0000');
   await send.click();
   await expect(page.locator('#send-msg')).toHaveText(/did not send.*try again/);
-  await expect(page.getByLabel('Your name')).toHaveValue(' Test Player ');
+  await expect(page.locator('#send-form').getByLabel('Your name')).toHaveValue(' Test Player ');
   works = true;
   await send.click();
   await expect(page.locator('#send')).toHaveText('Sent. Test passed!');
@@ -515,4 +491,66 @@ test('a test opens its code in one pop-up, with a way to the next', async ({ pag
   await page.locator('#checks button').nth(3).click();
   await page.mouse.click(3, 3);
   await expect(box, 'a click outside closes it').toBeHidden();
+});
+
+test('a bug in Nitin can be reported, and lands in my inbox', async ({ page }) => {
+  // Never sends a real message: every call to the service is answered here.
+  const sent = [];
+  let works = false;
+  await page.route('https://api.web3forms.com/**', route => {
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ status: works ? 200 : 500, json: { success: works } });
+  });
+  const open = page.getByRole('button', { name: 'Report a bug', exact: true });
+  const key = await page.locator('#report-form').getAttribute('data-key', { timeout: 500 }).catch(() => null);
+  if (!key) return expect(open).toHaveCount(0);
+  test.skip(key === 'preview', 'The preview build sends nothing');
+  const box = page.locator('#report');
+  const send = box.getByRole('button', { name: 'Send', exact: true });
+
+  await open.click();
+  await expect(box.getByLabel('Your name')).toBeHidden();
+  await send.click();
+  expect(sent, 'a bug must be picked').toHaveLength(0);
+  for (const [bug, reply] of [['I can’t find anything wrong', 'Cannot reproduce Try again in an interview.'], ['Nitin finds too many bugs', 'Closed: works as designed This is a feature. Some teams even pay for it.'],
+    ['Something else', 'Status: Open Assigned to Nitin. Tell me more below.'], ['Nitin doesn’t work at our company yet', 'Severity: Critical Suggested fix: schedule an interview.']]) {
+    await box.getByLabel(bug).check();
+    await expect(page.locator('#report-reply')).toHaveText(reply);
+  }
+  expect((await new AxeBuilder({ page }).include('#report').analyze()).violations).toEqual([]);
+  if (page.viewportSize().width > 600) {
+    await page.setViewportSize({ width: 1440, height: 740 });
+    expect(await box.evaluate(d => d.scrollHeight - d.clientHeight), 'fits without scrolling').toBeLessThanOrEqual(0);
+  }
+  await box.getByLabel('Your name').fill('   ');
+  await send.click();
+  expect(sent, 'spaces are not a name').toHaveLength(0);
+  await box.getByLabel('Your name').fill(' Test Recruiter ');
+  await box.getByLabel('Email').fill('not an email');
+  await send.click();
+  expect(sent, 'the email must look like one').toHaveLength(0);
+  await box.getByLabel('Email').fill('recruiter@example.com');
+  await box.getByLabel(/^Company/).fill('Acme');
+  await send.click();
+  await expect(page.locator('#report-msg')).toHaveText(/did not send.*try again/);
+  await expect(box.getByLabel(/^Company/)).toHaveValue('Acme');
+  works = true;
+  await send.click();
+  await expect(page.locator('#report-done')).toContainText('Bug filed. It is in my inbox.');
+  expect(sent[1]).toEqual({ access_key: key, subject: 'Resume bug: Nitin doesn’t work at Acme yet', name: 'Test Recruiter', company: 'Acme', email: 'recruiter@example.com',
+    bug: 'Nitin doesn’t work at our company yet', message: 'Not given', botcheck: false });
+  await box.getByRole('button', { name: 'Close' }).click();
+
+  // A second report starts clean, and "Something else" needs a message.
+  await open.click();
+  await expect(page.locator('#report-reply')).toBeHidden();
+  await box.getByLabel('Something else').check();
+  await box.getByLabel('Your name').fill('Asha');
+  await send.click();
+  expect(sent, 'something else needs a message').toHaveLength(2);
+  await box.getByLabel('Message').fill('Too modest');
+  await send.click();
+  await expect(page.locator('#report-done')).toBeVisible();
+  expect(sent[2]).toMatchObject({ subject: 'Resume bug from Asha: Something else', message: 'Too modest', company: 'Not given' });
+  expect(sent[2]).not.toHaveProperty('email');
 });

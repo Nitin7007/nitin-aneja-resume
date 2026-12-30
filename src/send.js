@@ -4,6 +4,18 @@ import { $ } from './tabs.js';
 const form = $('#send-form');
 let score = null;
 
+/** Sends one message to my inbox. The key "preview" sends nothing. */
+export async function post(key, fields) {
+  if (key === 'preview') return;
+  const reply = await fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ access_key: key, ...fields }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!reply.ok || !(await reply.json()).success) throw new Error('Not sent');
+}
+
 const show = on => {
   form.hidden = !on;
   $('#result-more').hidden = on;
@@ -25,16 +37,8 @@ async function send(e) {
   $('#send-now').disabled = true;
   $('#send-msg').textContent = 'Sending…';
   try {
-    if (form.dataset.key !== 'preview') {
-      const reply = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ access_key: form.dataset.key, subject: `Resume game: ${name}${company && ` (${company})`} scored ${score.points}`,
-          name, company: company || 'Not given', phone: phone || 'Not given', ...score, botcheck: Boolean(botcheck) }),
-        signal: AbortSignal.timeout(15_000),
-      });
-      if (!reply.ok || !(await reply.json()).success) throw new Error('Not sent');
-    }
+    await post(form.dataset.key, { subject: `Resume game: ${name}${company && ` (${company})`} scored ${score.points}`,
+      name, company: company || 'Not given', phone: phone || 'Not given', ...score, botcheck: Boolean(botcheck) });
     show(false);
     $('#send').textContent = form.dataset.key === 'preview' ? 'Preview: not really sent' : 'Sent. Test passed!';
     $('#send').disabled = true;

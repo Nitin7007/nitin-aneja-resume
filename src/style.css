@@ -22,13 +22,7 @@ a{color:inherit;text-underline-offset:3px}
 h1{font-size:76px;line-height:.9}
 .role{font-size:21px;line-height:1.3;margin-top:14px}
 .contact{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-.badge{margin-top:auto;padding:12px 14px;border:0;border-left:4px solid var(--soft);background:var(--bg);color:var(--ink);font:600 16px/1.35 Barlow,Arial,sans-serif;text-align:left;cursor:pointer}
-.badge small{display:block;margin-top:2px;font-size:15px;font-weight:400}
-.badge:hover small{text-decoration:underline;text-underline-offset:3px}
-.badge[data-state=pass]{border-color:var(--pass)}
-.badge[data-state=pass] #badge-title::before{content:"✓"/"";margin-right:6px;color:var(--pass)}
-.badge[data-state=fail]{border-color:var(--fail)}
-.credit{font-size:15px}
+.credit{margin-top:auto;font-size:15px}
 .foot{display:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 18px;border:2px solid var(--link);border-radius:8px;background:none;color:var(--link);font:600 17px/1.2 Barlow,Arial,sans-serif;text-decoration:none;cursor:pointer}
 .btn:not(.solid):hover:enabled{background:var(--link);color:var(--bg)}
@@ -157,6 +151,7 @@ pre{margin:4px 0 12px;padding:12px;overflow-x:auto;background:var(--panel);font:
 .hint p{margin:0;font-size:16px;font-weight:600;line-height:1.3}
 .hunting .nudge{animation:wiggle .5s ease-in-out 8}
 @keyframes wiggle{25%{transform:translateX(-5px) rotate(-1deg)}75%{transform:translateX(5px) rotate(1deg)}}
+@media(max-width:600px){#report{padding:22px 18px}#report :is(fieldset,.pair){grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.hunting .nudge{outline:2px dashed currentColor;outline-offset:4px}}
 .hunting .caught{outline:3px solid var(--fail);outline-offset:4px}
 .side .caught{outline-color:currentColor}
@@ -174,13 +169,29 @@ pre{margin:4px 0 12px;padding:12px;overflow-x:auto;background:var(--panel);font:
 .bug-tiny{min-height:0;padding:1px 4px;font-size:6px}
 .bug-wide{width:100%;margin-left:45%}
 
-@media(min-width:1000px){.hunting :is(.credit,.badge){display:none}}
+@media(min-width:1000px){.hunting :is(.credit){display:none}}
 dialog{border-radius:12px;width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:32px;border:0;border-top:10px solid var(--accent);background:var(--bg);color:var(--ink)}
 #code-box{width:min(760px,calc(100vw - 32px));padding:0}
 .code-body{padding:26px 32px 28px}
 #code-box h2{font-size:32px;margin-block:2px 4px}
 #code-box .result{font-size:16px}
 #code-box pre{height:min(250px,42vh);white-space:pre-wrap;overflow-wrap:anywhere;margin-block:14px 18px;overflow:auto;border-radius:8px;font-size:14px}
+#report h2{font-size:38px}
+#report fieldset{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0;padding:0;border:0}
+#report legend{margin-bottom:8px;font-weight:600}
+#report fieldset label{display:flex;align-items:center;gap:10px;min-height:48px;margin:0;padding:6px 12px;border:2px solid var(--line);border-radius:8px;font-size:16px;line-height:1.25;cursor:pointer}
+#report fieldset label:has(:checked){border-color:var(--link);background:var(--panel)}
+#report [type=radio]{flex:none;width:18px;min-height:18px;height:18px;margin:0;accent-color:var(--link)}
+#report-reply:not([data-bug]){display:none}
+#report-reply{margin-top:12px;padding:10px 14px;border-left:4px solid var(--link);background:var(--panel)}
+#report-more{display:grid;gap:10px;margin-top:12px}
+#report-more label{margin-bottom:3px}
+#report-more small{font-weight:400;font-size:15px}
+#report-more :is(input,textarea){width:100%;min-height:44px}
+#report .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#report .actions{margin-top:14px}
+#report-msg:not(:empty){margin-top:10px;font-weight:600}
+textarea{display:block;padding:8px 14px;border:2px solid var(--link);border-radius:8px;background:var(--bg);color:var(--ink);font:18px/1.35 Barlow,Arial,sans-serif;resize:vertical}
 dialog::backdrop{background:#000000a8}
 dialog h2{font-size:46px}
 dialog ul{padding-left:20px;margin-block:14px 22px}
@@ -221,7 +232,6 @@ dialog li{margin-bottom:8px}
   h1{font-size:54px}
   .role{margin-top:8px}
   .contact{flex-flow:row wrap;gap:6px 18px}
-  .badge{margin:0;padding-block:8px}
   .side .credit{display:none}
   .foot{display:block;padding:20px;background:var(--side)}
   nav{position:sticky;top:0;z-index:4}
@@ -233,7 +243,7 @@ dialog li{margin-bottom:8px}
   .huntbar .btn{padding:6px 10px;font-size:15px}
   .hunting .panel{padding-bottom:180px}
   .hunting .side{gap:8px;padding-block:14px}
-  .hunting :is(.role,.credit,.badge){display:none}
+  .hunting :is(.role,.credit){display:none}
 
   .hunting h1{font-size:34px}
   .stats dd{font-size:24px}
