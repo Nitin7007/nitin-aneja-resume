@@ -616,3 +616,8 @@ test('a shared link shows a picture, my name and my role', async ({ page }) => {
   const bytes = await picture.body();
   expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1200, 630]);
 });
+
+test('the resume downloads under the right name', async ({ page }) => {
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#pdf').click()]);
+  expect(download.suggestedFilename()).toBe('Nitin_Aneja_SDET_Resume.pdf');
+});

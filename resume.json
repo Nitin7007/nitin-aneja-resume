@@ -7,7 +7,7 @@
   "email": "nitinaneja00@gmail.com",
   "linkedin": "https://www.linkedin.com/in/nitin-aneja7007",
   "repo": null,
-  "pdf": "Nitin_Aneja_SDET.pdf",
+  "pdf": "Nitin_Aneja_SDET_Resume.pdf",
   "yearsClaimed": 4,
   "summary": "SDET with **4+ years** of experience in API, integration and end-to-end test automation for web and SaaS applications. Built Playwright, Selenium and REST API automation frameworks that run in CI/CD, including **about 800 automated API tests**. Currently testing a multi-tenant SaaS platform (iMotor CMS) built on Ruby on Rails, React and AWS, covering authentication, authorization and data isolation. Use Claude Code daily to write tests and diagnose failures.",
   "figures": [
