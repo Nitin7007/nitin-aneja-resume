@@ -603,7 +603,7 @@ test('the bug report knows which skills are not really missing', async ({ page }
 });
 
 test('says who built it and who tested it', async ({ page }) => {
-  await expect(page.locator('.credit:visible')).toHaveText('Built with Claude, an AI assistant. Tested by me, because someone had to. Visits are counted without cookies or names.');
+  await expect(page.locator('.credit:visible')).toHaveText('Built with Claude, an AI assistant. Tested by me, because someone had to.');
 });
 
 test('a shared link shows a picture, my name and my role', async ({ page }) => {
