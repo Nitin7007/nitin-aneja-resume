@@ -57,9 +57,11 @@ ${share}<link rel="icon" id="icon" href="icon-qa.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script src="errors.js"></script>
+<script>try { if (localStorage.theme === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}</script>
 </head>
 <body>
 <header class="side">
+  <button class="theme js" id="theme" type="button" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></g></svg></button>
   <div>
     <h1>${esc(r.name)}</h1>
     <p class="role">${esc(r.role)}</p>
@@ -68,7 +70,7 @@ ${share}<link rel="icon" id="icon" href="icon-qa.svg" type="image/svg+xml">
   </div>
   <p class="contact" id="contact">
     <span>${esc(r.location)}</span>
-    <a data-spot id="email" href="mailto:${esc(r.email)}">${esc(r.email)}</a>
+    <span class="mail"><a data-spot id="email" href="mailto:${esc(r.email)}">${esc(r.email)}</a><button class="copy js" id="copy-email" type="button" aria-label="Copy my email address" title="Copy"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.500H6A2.500 2.500 0 0 0 3.500 6v7A2.500 2.500 0 0 0 6 15.500h2.500"/></svg></button><span class="copied" id="copied" role="status"></span></span>
     <a data-spot id="linkedin" href="${esc(r.linkedin)}" ${newTab}>LinkedIn</a>${r.repo ? `\n    <a href="${esc(r.repo)}" ${newTab}>Source and tests</a>` : ''}
   </p>
   <p><a data-spot class="btn solid" id="pdf" href="${esc(r.pdf)}" download>Download resume (PDF)</a></p>
@@ -100,7 +102,8 @@ ${share}<link rel="icon" id="icon" href="icon-qa.svg" type="image/svg+xml">
   ${r.jobs.map((j, i) => `<div class="job" id="job-${i}"><header data-spot><h3>${esc(j.title)}, ${esc(j.company)}</h3><p class="dates">${time(j.start)} – ${time(j.end)}, ${esc(j.place)}</p></header>${accordion(j, `job-${i}`)}</div>`).join('\n  ')}
 </section></div>
 <div class="panel" id="projects"><section class="part"><h2 data-spot>Projects</h2>
-  <div class="projects">${r.projects.map(p => `<article class="project" data-spot><h3>${esc(p.name)}</h3><p class="dates">${esc(p.stack)}</p>${list(p.points)}</article>`).join('\n  ')}</div>
+  <p class="tip js">Click a technology to see where else I used it.</p>
+  <div class="projects">${r.projects.map(p => `<article class="project" data-spot><h3>${esc(p.name)}</h3><p class="stack">${p.stack.split(', ').map(t => `<button type="button" title="See where I used it">${esc(t)}</button>`).join(' ')}</p><div class="proof"><p class="figure"><b>${esc(p.figure[0])}</b> ${esc(p.figure[1])}</p>${list(p.points)}</div></article>`).join('\n  ')}</div>
 </section></div>
 <div class="panel" id="skills"><section class="part"><h2 data-spot>Skills</h2>
   <form class="js" id="search-form" role="search">

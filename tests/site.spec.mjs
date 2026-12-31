@@ -196,11 +196,13 @@ test('searches for markup as plain text', async ({ page }) => {
 
 test('needs no scrolling on a laptop', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Phones scroll');
-  await page.setViewportSize({ width: 1440, height: 740 });
+  for (const [width, height] of [[1440, 740], [1280, 720], [1366, 650]]) {
+  await page.setViewportSize({ width, height });
   for (const path of [['about'], ['work', 'job-0'], ['work', 'job-1'], ['projects'], ['skills'], ['tests'], ...(published ? [['ask']] : [])]) {
     await visit(page, path);
     const extra = await page.evaluate(() => [document.documentElement, document.querySelector('.side'), document.querySelector('.panel:not([hidden])')].map(e => e.scrollHeight - e.clientHeight));
-    expect(extra, path.join(' ')).toEqual([0, 0, 0]);
+    expect(extra, `${width}x${height} ${path.join(' ')}`).toEqual([0, 0, 0]);
+  }
   }
 });
 
@@ -620,4 +622,50 @@ test('a shared link shows a picture, my name and my role', async ({ page }) => {
 test('the resume downloads under the right name', async ({ page }) => {
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#pdf').click()]);
   expect(download.suggestedFilename()).toBe('Nitin_Aneja_SDET_Resume.pdf');
+});
+
+test('dark mode is readable, and is remembered', async ({ page }) => {
+  await page.locator('#theme').click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#theme')).toHaveAttribute('aria-pressed', 'true');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('#run').click();
+  await expect(page.locator('#stamp')).toHaveText('Passed');
+  const audit = async where => expect((await new AxeBuilder({ page }).analyze()).violations.map(v => `${where} ${v.id}: ${v.nodes.map(n => n.target).join(' ')}`)).toEqual([]);
+  for (const tab of tabs) { await visit(page, [tab]); await audit(tab); }
+  await visit(page, ['about']);
+  await page.locator('#hunt').click();
+  await audit('game');
+  await page.locator('#intro-close').click();
+  if (await page.locator('#go-report').count()) { await page.locator('#go-report').click(); await page.locator('#report [value=skill]').check(); await audit('report'); await page.locator('#report-cancel').click(); }
+  await page.locator('#theme').click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
+});
+
+test('the highlight sits on the open tab', async ({ page }) => {
+  await visit(page, ['work', 'job-1']);
+  for (const id of ['work', 'job-1']) {
+    const off = await page.locator(`#tab-${id}`).evaluate(t => Math.abs(parseFloat(t.parentElement.style.getPropertyValue('--x')) - t.offsetLeft) + Math.abs(parseFloat(t.parentElement.style.getPropertyValue('--w')) - t.offsetWidth));
+    expect(off, id).toBeLessThan(2);
+  }
+});
+
+test('copies the email address', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.locator('#copy-email').click();
+  await expect(page.locator('#copied')).toHaveText('Copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(resume.email);
+  await expect(page.locator('#copied')).toHaveText('');
+});
+
+test('every project technology opens proof', async ({ page }) => {
+  const all = resume.projects.flatMap((p, i) => p.stack.split(', ').map((t, n) => [i, n, t]));
+  for (const [i, n, t] of all) {
+    await visit(page, ['projects']);
+    await page.locator('.project').nth(i).locator('.stack button').nth(n).click();
+    await expect(page.locator('#skills')).toBeVisible();
+    await expect(page.locator('#found'), t).toContainText(t);
+    expect(await page.locator('#results li').count(), t).toBeGreaterThan(0);
+  }
 });

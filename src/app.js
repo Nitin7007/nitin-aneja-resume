@@ -1,4 +1,5 @@
 import { $, calm, make, openTab } from './tabs.js';
+import './theme.js';
 import { checks, CheckError } from './checks.js';
 import { findEvidence } from './evidence.js';
 import './game.js';
@@ -113,8 +114,26 @@ $('#skill-list').addEventListener('click', e => {
   search();
   $('#all-skills').focus();
 });
+$('.projects').addEventListener('click', e => {
+  const tech = e.target.closest('.stack button');
+  if (!tech || document.body.classList.contains('hunting')) return;
+  openTab('skills');
+  $('#term').value = tech.textContent;
+  search();
+  $('#all-skills').focus();
+});
 $('#all-skills').addEventListener('click', () => { $('#term').value = ''; search(); $('#term').focus(); });
 addEventListener('beforeprint', () => document.querySelectorAll('main details').forEach(d => { d.name = ''; d.open = true; }));
+
+/* Copy my email */
+
+let copiedTimer;
+$('#copy-email').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#email').href.replace('mailto:', '')); $('#copied').textContent = 'Copied'; }
+  catch { $('#copied').textContent = 'Could not copy'; }
+  clearTimeout(copiedTimer);
+  copiedTimer = setTimeout(() => { $('#copied').textContent = ''; }, 2000);
+});
 
 /* Setup steps */
 

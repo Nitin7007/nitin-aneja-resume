@@ -40,5 +40,6 @@
   "CMS": { "meaning": "a system for editing a website without code" },
   "SaaS": { "meaning": "software that people use online instead of installing it" },
   "Agile/Scrum": { "meaning": "a way of working in short cycles with regular feedback" },
-  "Test Data Management": { "meaning": "creating test data, and cleaning it up afterwards" }
+  "Test Data Management": { "meaning": "creating test data, and cleaning it up afterwards" },
+  "Mocks and Stubs": { "meaning": "stand-ins for a real service, so a test can control the reply it gets" }
 }

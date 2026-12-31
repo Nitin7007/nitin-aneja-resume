@@ -29,14 +29,14 @@
       "end": null,
       "headlines": ["Frameworks built from scratch", "797 tests back to green", "Deep product knowledge from 150+ tickets", "Weekly production releases", "Testing an MCP server", "Testing an AI chatbot", "Checking integrations", "50+ defects found", "Speed and mentoring"],
       "points": [
-        "Built API and sanity automation frameworks from scratch in **Playwright**, running every weekday in **GitHub Actions**",
+        "Built API and sanity automation frameworks from scratch in **Playwright**; **extended existing frameworks** with tests",
         "Investigated CI failures to root cause, separating real defects from flaky tests and environment issues such as server overload and login timing, and restored a fully passing build of **797 tests**",
         "Tested and signed off **150+ tickets released to production** for iMotor across its Rails CMS, APIs and React/Gatsby dealer websites, building in-depth product knowledge through manual and exploratory testing",
         "Manage **weekly production releases end to end**: create release candidate (RC) branches, merge tested tickets, run regression, raise RC-to-master PRs for senior approval, deploy via GitHub Actions and verify in production",
         "Completed 20+ tickets testing a **Model Context Protocol (MCP) server** that lets AI agents manage dealer content, covering CRUD, OAuth login and data isolation between brands",
-        "Evaluated an **AI chat assistant** (Gemini) for answer accuracy, off-topic questions, localization and lead capture",
+        "Tested an **AI chat assistant** (Gemini) to **catch hallucinations** and wrong answers; checked localization and leads",
         "Verified lead delivery and stock export integrations with third-party systems, including AWS S3 and Lambda flows",
-        "Found **50+ pre-release defects**, including in major platform upgrades, and traced causes in Rails and React code",
+        "Performed **exploratory testing for edge cases**; found **50+ defects** and traced causes in Rails and React code",
         "Measured API response times with Postman and Core Web Vitals with Lighthouse; mentored a peer on test design"
       ]
     },
@@ -50,7 +50,7 @@
       "points": [
         "Moved a UK postal company's e-commerce website from manual to automated testing by building a **Selenium, Java, TestNG and Cucumber (BDD)** framework from scratch, reducing regression time by **60%**",
         "Automated **100+ regression scenarios** (90% functional coverage) across registration, login, product search, cart, checkout and order confirmation",
-        "Tested checkout and **payment flows** (credit/debit card and PayPal) in dev and staging; verified data with **MySQL**",
+        "Tested card and PayPal **payments** in dev and staging using test cards, **mocks and stubs**; verified data in **MySQL**",
         "Integrated the suite with **Jenkins CI/CD** for nightly builds, parallel execution and automatic TestNG and Extent reports",
         "Applied Page Object Model and data-driven design, and removed redundant scripts, improving maintainability by **25%**",
         "Worked with the client and developers in Agile sprints to clarify requirements, align coverage and track defects in Jira"
@@ -60,6 +60,7 @@
   "projects": [
     {
       "name": "API Automation Framework",
+      "figure": ["82", "spec files"],
       "stack": "Playwright, JavaScript, GitHub Actions",
       "points": [
         "Includes **82 spec files** covering CRUD, validation, authorization, cross-dealer access and test data cleanup",
@@ -68,6 +69,7 @@
     },
     {
       "name": "iMotor Sanity Checker",
+      "figure": ["Every", "dealer, brand and group"],
       "stack": "Playwright, JavaScript, GitHub Actions",
       "points": [
         "Crawls CMS pages for every dealer, brand and group, and reports broken pages with screenshots"
@@ -75,6 +77,7 @@
     },
     {
       "name": "CMS Functional Regression Suite",
+      "figure": ["85%", "of features automated"],
       "stack": "Playwright, TypeScript",
       "points": [
         "Automated **85% of CMS and front-end features** end to end, with page objects and automatic test data cleanup"
@@ -82,6 +85,7 @@
     },
     {
       "name": "E-commerce Web Automation Suite",
+      "figure": ["60%", "less regression time"],
       "stack": "Java, Selenium, TestNG, Cucumber (BDD), Jenkins",
       "points": [
         "Built **from scratch** at Capgemini for a UK postal company's website, reducing regression time by **60%**",
@@ -92,7 +96,7 @@
   "skills": {
     "Programming": "JavaScript, TypeScript, Java, SQL (MySQL)",
     "Test automation": "Playwright, Selenium WebDriver, TestNG, Cucumber/Gherkin (BDD), Page Object Model, Maven",
-    "API testing": "REST APIs, REST Assured, Postman, GraphQL, OAuth2, Authentication/Authorization",
+    "API testing": "REST APIs, REST Assured, Postman, GraphQL, OAuth2, Authentication/Authorization, Mocks and Stubs",
     "Testing types": "Functional, Regression, Integration, E2E, Smoke/Sanity, Exploratory, Performance, UAT, Manual",
     "AI testing and tools": "Claude Code, Model Context Protocol (MCP), AI agent and chatbot testing",
     "CI/CD and tools": "GitHub Actions, Jenkins, Git, GitHub, Jira, Lighthouse, Release Management",
