@@ -1,5 +1,6 @@
 import { $, calm, make, openTab } from './tabs.js';
 import './theme.js';
+import './visits.js';
 import { checks, CheckError } from './checks.js';
 import { findEvidence } from './evidence.js';
 import './game.js';

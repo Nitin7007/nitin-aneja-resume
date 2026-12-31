@@ -603,7 +603,7 @@ test('the bug report knows which skills are not really missing', async ({ page }
 });
 
 test('says who built it and who tested it', async ({ page }) => {
-  await expect(page.locator('.credit:visible')).toHaveText('Built with Claude, an AI assistant. Tested by me, because someone had to.');
+  await expect(page.locator('.credit:visible')).toHaveText('Built with Claude, an AI assistant. Tested by me, because someone had to. Visits are counted without cookies or names.');
 });
 
 test('a shared link shows a picture, my name and my role', async ({ page }) => {
@@ -668,4 +668,40 @@ test('every project technology opens proof', async ({ page }) => {
     await expect(page.locator('#found'), t).toContainText(t);
     expect(await page.locator('#results li').count(), t).toBeGreaterThan(0);
   }
+});
+
+/** Shows this copy at the published address, so the visit counter switches on. Nothing reaches the real counter. */
+async function publish(page, baseURL, { blocked = false } = {}) {
+  const counted = [];
+  await page.route('https://nitin7007.github.io/**', async route => {
+    const path = new URL(route.request().url()).pathname.replace('/nitin-aneja-resume', '');
+    await route.fulfill({ response: await page.request.get(baseURL + path) });
+  });
+  await page.route('https://gc.zgo.at/count.js', route => blocked ? route.abort() : route.fulfill({ contentType: 'text/javascript', body: 'window.goatcounter = { count: v => fetch("https://nitin-aneja.goatcounter.com/count", { method: "POST", mode: "no-cors", body: v.path }) };' }));
+  await page.route('https://nitin-aneja.goatcounter.com/**', route => { counted.push(route.request().postData()); return route.fulfill({ body: '' }); });
+  await page.goto('https://nitin7007.github.io/nitin-aneja-resume/');
+  if (!blocked) await page.waitForFunction(() => window.goatcounter);
+  return counted;
+}
+
+test('counts the clicks that matter on the published site', async ({ page, baseURL }) => {
+  const counted = await publish(page, baseURL);
+  await page.locator('#pdf').click();
+  await page.locator('#tab-projects').click();
+  await page.locator('.stack button').first().click();
+  await page.locator('#tab-about').click();
+  await page.locator('#hunt').click();
+  await page.locator('#start').click();
+  await expect.poll(() => counted).toEqual(['Downloaded the resume', 'Opened Projects', 'Clicked a project technology', 'Opened About', 'Started the game']);
+});
+
+test('still passes its checks when an ad blocker stops the counter', async ({ page, baseURL }) => {
+  await publish(page, baseURL, { blocked: true });
+  await page.locator('#run').click();
+  await expect(page.locator('#stamp')).toHaveText('Passed');
+  expect(await page.evaluate(() => window.pageErrors)).toEqual([]);
+});
+
+test('does not count visits to a copy on a laptop', async ({ page }) => {
+  expect(await page.locator('script[data-goatcounter]').count()).toBe(0);
 });
